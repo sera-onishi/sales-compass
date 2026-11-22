@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>架電記録の登録 | Sales Compass</title>
+</head>
+<body>
+    <h1>架電記録の登録</h1>
+
+    <form th:action="@{/call-records}" method="post">
+
+        <label for="activityDate">活動日</label>
+        <input type="date" id="activityDate" name="activityDate" required>
+
+        <label for="callCount">架電件数</label>
+        <input type="number" id="callCount" name="callCount" min="0" required>
+
+        <label for="presidentTalkCount">社長対話件数</label>
+        <input type="number" id="presidentTalkCount" name="presidentTalkCount" min="0" required>
+
+        <label for="appointmentCount">アポイント件数</label>
+        <input type="number" id="appointmentCount" name="appointmentCount" min="0" required>
+
+        <button type="submit">登録する</button>
+    </form>
+</body>
+</html>

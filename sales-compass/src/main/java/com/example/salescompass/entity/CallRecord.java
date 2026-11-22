@@ -1,0 +1,57 @@
+package com.example.salescompass.entity;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+
+@Entity //DBの1行をJavaで扱うクラスですという宣言
+public class CallRecord {
+
+    @Id //IDを発行するのはDB、このフィールドが主キーです
+    @GeneratedValue(strategy = GenerationType.IDENTITY)//IDの自動生成を指定、番号の生成と割り当てをDBに任せる
+    
+    //フィールド情報「変数の型 変数名;」、フィールド名やアノテーションを使ってDBの列と対応付ける
+    private Long id;
+    private LocalDate activityDate;
+    private Integer callCount;
+    private Integer presidentTalkCount;
+    private Integer appointmentCount;
+    
+    public void setActivityDate(LocalDate activityDate) {
+        this.activityDate = activityDate;
+    }
+
+    public void setCallCount(Integer callCount) {
+        this.callCount = callCount;
+    }
+
+    public void setPresidentTalkCount(Integer presidentTalkCount) {
+        this.presidentTalkCount = presidentTalkCount;
+    }
+
+    public void setAppointmentCount(Integer appointmentCount) {
+        this.appointmentCount = appointmentCount;
+    }
+    
+
+	public LocalDate getActivityDate() {
+		return activityDate;
+	}
+
+	public Integer getCallCount() {
+		return callCount;
+	}
+
+	public Integer getPresidentTalkCount() {
+		return presidentTalkCount;
+	}
+
+	public Integer getAppointmentCount() {
+		return appointmentCount;
+	}
+
+}
