@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import com.example.salescompass.entity.CallRecord;
@@ -48,6 +49,30 @@ public class CallRecordController{
 	    model.addAttribute("callRecords", records);
 	    // ⑤ 営業実績のListを返しているのではなく、「call-record-list.htmlを表示してね」という指示として、HTMLの名前を返している
 	    return "call-record-list";
+	}
+	
+	//F05の処理　画面から編集したい画面をURLで受け取りIDを抽出する
+	@GetMapping("/call-records/{id}/edit")
+	public String showEditForm(@PathVariable Long id, Model model) {
+
+	    // ServiceにIDを渡して営業実績を取得する
+		CallRecord record = callRecordService.findCallRecordById(id);
+		//取得した営業実績をModelに入れる
+		model.addAttribute("callRecord", record);
+        //編集画面のテンプレート名を返す
+	    return "call-record-edit";
+	}
+	
+	//F05の処理　変更画面を入力して保存する
+	@PostMapping("/call-records/{id}")
+	public String update(@PathVariable Long id,
+	                     @ModelAttribute CallRecord callRecord) {
+
+	    //Serviceに更新を依頼する。
+		callRecordService.updateCallRecord(id, callRecord);
+
+	    //更新後、/call-records にアクセスし直してね
+		return "redirect:/call-records";
 	}
 }
 	

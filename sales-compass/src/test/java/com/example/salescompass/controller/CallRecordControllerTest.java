@@ -110,5 +110,71 @@ class CallRecordControllerTest {
         verify(model).addAttribute("callRecords", records);
         assertEquals("call-record-list", result);
     }
+    
+
+    // T09：編集対象のIDでServiceの取得処理が呼び出されるか
+    @Test
+    void testShowEditFormCallsService() {
+        CallRecordService service = mock(CallRecordService.class);
+        CallRecordController controller = new CallRecordController(service);
+        Model model = mock(Model.class);
+
+        controller.showEditForm(1L, model);
+
+        verify(service).findCallRecordById(1L);
+    }
+
+    // T10：取得した営業実績がModelに渡されるか
+    @Test
+    void testShowEditFormAddsRecordToModel() {
+        CallRecordService service = mock(CallRecordService.class);
+        CallRecordController controller = new CallRecordController(service);
+        Model model = mock(Model.class);
+
+        CallRecord record = new CallRecord();
+
+        when(service.findCallRecordById(1L)).thenReturn(record);
+
+        controller.showEditForm(1L, model);
+
+        verify(model).addAttribute("callRecord", record);
+    }
+
+    // T11：編集画面の名前が正しく返されるか
+    @Test
+    void testShowEditFormViewName() {
+        CallRecordService service = mock(CallRecordService.class);
+        CallRecordController controller = new CallRecordController(service);
+        Model model = mock(Model.class);
+
+        String result = controller.showEditForm(1L, model);
+
+        assertEquals("call-record-edit", result);
+    }
+
+    // T12：Serviceの更新処理が呼び出されるか
+    @Test
+    void testUpdateCallsService() {
+        CallRecordService service = mock(CallRecordService.class);
+        CallRecordController controller = new CallRecordController(service);
+        CallRecord record = new CallRecord();
+
+        controller.update(1L, record);
+
+        verify(service).updateCallRecord(1L, record);
+    }
+
+    // T13：更新後のリダイレクト先が正しいか
+    @Test
+    void testUpdateRedirect() {
+        CallRecordService service = mock(CallRecordService.class);
+        CallRecordController controller = new CallRecordController(service);
+        CallRecord record = new CallRecord();
+
+        String result = controller.update(1L, record);
+
+        assertEquals("redirect:/call-records", result);
+    }
+
 }
 

@@ -2,6 +2,8 @@ package com.example.salescompass.entity;
 
 import java.time.LocalDate;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,7 +18,10 @@ public class CallRecord {
     
     //フィールド情報「変数の型 変数名;」、フィールド名やアノテーションを使ってDBの列と対応付ける
     private Long id;
+    
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate activityDate;
+    
     private Integer callCount;
     private Integer presidentTalkCount;
     private Integer appointmentCount;
@@ -53,5 +58,10 @@ public class CallRecord {
 	public Integer getAppointmentCount() {
 		return appointmentCount;
 	}
+	
+	public Long getId() {
+	    return id;
+	}
+	
 
 }

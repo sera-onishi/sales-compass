@@ -1,0 +1,36 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>架電記録の編集 | Sales Compass</title>
+</head>
+<body>
+    <h1>架電記録の編集</h1>
+
+    <form th:action="@{/call-records/{id}(id=${callRecord.id})}"
+          method="post"
+          th:object="${callRecord}">
+
+        <label for="activityDate">活動日</label>
+        <input type="date" id="activityDate"
+               th:field="*{activityDate}" required>
+
+        <label for="callCount">架電件数</label>
+        <input type="number" id="callCount"
+               th:field="*{callCount}" min="0" required>
+
+        <label for="presidentTalkCount">社長対話件数</label>
+        <input type="number" id="presidentTalkCount"
+               th:field="*{presidentTalkCount}" min="0" required>
+
+        <label for="appointmentCount">アポイント件数</label>
+        <input type="number" id="appointmentCount"
+               th:field="*{appointmentCount}" min="0" required>
+
+        <button type="submit">更新する</button>
+    </form>
+
+    <a th:href="@{/call-records}">一覧に戻る</a>
+</body>
+</html>
