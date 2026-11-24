@@ -1,7 +1,10 @@
+
 package com.example.salescompass.controller;
 
+import java.security.Principal;
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,69 +13,104 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import com.example.salescompass.entity.CallRecord;
+import com.example.salescompass.entity.User;
+import com.example.salescompass.repository.UserRepository;
 import com.example.salescompass.service.CallRecordService;
 
-
-
 @Controller
-public class CallRecordController{
-	private final CallRecordService callRecordService;
-	
-	public CallRecordController(CallRecordService service) {
-	    this.callRecordService = service;
-	}
-	
-	//画面に表示する　表示するHTMLの名前を返すからString型
-	@GetMapping("/call-records/new")
-	public String showForm() {
-	    return "call-record-form";
-	}
-	
-	//登録するメソッドを追加
-	@PostMapping("/call-records")
-	public String save(@ModelAttribute CallRecord callRecord) {
+public class CallRecordController {
 
-	    // ここにServiceを呼び出す処理を書く
-		callRecordService.saveCallRecord(callRecord);
+    // ① ServiceとRepositoryを保存する
+    private final CallRecordService callRecordService;
+    private final UserRepository userRepository;
 
-	    // returnは次のステップで書く
-		return "redirect:/call-records/new";
-	}
-	
-	//F04の処理　営業実績の一覧を取得する処理の結果を受け取り画面に表示
-	@GetMapping("/call-records")// ① 入口
-	public String showList(Model model) {// ② メソッドの宣言 以下に実際の処理
-		
-        // ③ Serviceを呼び出して結果を受け取る
-	    List<CallRecord> records = callRecordService.findAllCallRecords();
-	    // ④ HTMLに渡すデータを登録　モデルの箱にいれる
-	    model.addAttribute("callRecords", records);
-	    // ⑤ 営業実績のListを返しているのではなく、「call-record-list.htmlを表示してね」という指示として、HTMLの名前を返している
-	    return "call-record-list";
-	}
-	
-	//F05の処理　画面から編集したい画面をURLで受け取りIDを抽出する
-	@GetMapping("/call-records/{id}/edit")
-	public String showEditForm(@PathVariable Long id, Model model) {
+    // ② Springから必要なものを受け取る
+    public CallRecordController(
+            CallRecordService callRecordService,
+            UserRepository userRepository) {
 
-	    // ServiceにIDを渡して営業実績を取得する
-		CallRecord record = callRecordService.findCallRecordById(id);
-		//取得した営業実績をModelに入れる
-		model.addAttribute("callRecord", record);
-        //編集画面のテンプレート名を返す
-	    return "call-record-edit";
-	}
-	
-	//F05の処理　変更画面を入力して保存する
-	@PostMapping("/call-records/{id}")
-	public String update(@PathVariable Long id,
-	                     @ModelAttribute CallRecord callRecord) {
+        this.callRecordService = callRecordService;
+        this.userRepository = userRepository;
+    }
 
-	    //Serviceに更新を依頼する。
-		callRecordService.updateCallRecord(id, callRecord);
+    // F03：営業実績の登録画面を表示する
+ // F03：一般社員だけに登録画面を表示する
+    @GetMapping("/call-records/new")
+    public String showForm(Principal principal) {
 
-	    //更新後、/call-records にアクセスし直してね
-		return "redirect:/call-records";
-	}
+        User loginUser = userRepository.findByEmail(principal.getName())
+                .orElseThrow();
+
+        if (!"USER".equals(loginUser.getRole())) {
+            throw new AccessDeniedException("登録権限がありません");
+        }
+
+        return "call-record-form";
+    }
+
+    // F03：営業実績を登録する
+    @PostMapping("/call-records")
+    public String save(
+            @ModelAttribute CallRecord callRecord,
+            Principal principal) {
+
+        String email = principal.getName();
+
+        callRecordService.saveCallRecord(callRecord, email);
+
+        return "redirect:/call-records/new";
+    }
+
+    // F04：営業実績の一覧を表示する
+    @GetMapping("/call-records")
+    public String showList(Model model, Principal principal) {
+
+        // ログイン中のメールアドレスを取得
+        String email = principal.getName();
+
+        // ログイン中の社員情報を取得
+        User loginUser = userRepository.findByEmail(email)
+                .orElseThrow();
+
+        // ログイン中の社員に応じた実績を取得
+        List<CallRecord> records =
+                callRecordService.findAllCallRecords(email);
+
+        // HTMLに渡す
+        model.addAttribute("callRecords", records);
+        model.addAttribute("loginUser", loginUser);
+
+        return "call-record-list";
+    }
+
+    // F05：営業実績の編集画面を表示する
+    @GetMapping("/call-records/{id}/edit")
+    public String showEditForm(
+            @PathVariable Long id,
+            Model model,
+            Principal principal) {
+
+        String email = principal.getName();
+
+        CallRecord record =
+                callRecordService.findCallRecordById(id, email);
+
+        model.addAttribute("callRecord", record);
+
+        return "call-record-edit";
+    }
+
+    // F05：営業実績を更新する
+    @PostMapping("/call-records/{id}")
+    public String update(
+            @PathVariable Long id,
+            @ModelAttribute CallRecord callRecord,
+            Principal principal) {
+
+        String email = principal.getName();
+
+        callRecordService.updateCallRecord(id, callRecord, email);
+
+        return "redirect:/call-records";
+    }
 }
-	

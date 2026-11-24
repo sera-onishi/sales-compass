@@ -1,13 +1,19 @@
+
 package com.example.salescompass.repository;
+
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.salescompass.entity.CallRecord;
 
-//CallRecordRepository という名前の、DB操作の窓口となるインターフェースを定義します。
-//その窓口では、JpaRepository が用意している操作を引き継ぎます
-//操作対象は CallRecord というEntityで、そのIDの型は Long
+// 営業実績のDB操作を担当するRepository
 public interface CallRecordRepository
         extends JpaRepository<CallRecord, Long> {
 
+    // 指定した社員の営業実績を取得
+    List<CallRecord> findByUserId(Long userId);
+
+    // 指定したチームの営業実績を取得
+    List<CallRecord> findByUserTeamId(Long teamId);
 }

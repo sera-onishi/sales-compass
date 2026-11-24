@@ -1,36 +1,72 @@
-
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>営業実績一覧 | Sales Compass</title>
-</head>
-<body>
-    <h1>営業実績一覧</h1>
 
-    <table border="1">
-        <thead>
-            <tr>
-                <th>活動日</th>
-                <th>架電件数</th>
-                <th>社長対話件数</th>
-                <th>アポイント件数</th>
-                <th>操作</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="record : ${callRecords}">
-                <td th:text="${record.activityDate}"></td>
-                <td th:text="${record.callCount}"></td>
-                <td th:text="${record.presidentTalkCount}"></td>
-                <td th:text="${record.appointmentCount}"></td>
-                <td>
-                    <a th:href="@{/call-records/{id}/edit(id=${record.id})}">
-                        編集
-                    </a>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+<head>
+	<meta charset="UTF-8">
+	<title>営業実績一覧 | Sales Compass</title>
+</head>
+
+<body>
+
+	<h1>営業実績一覧</h1>
+
+	<div>
+		<p>
+			ログイン中：
+			<strong th:text="${loginUser.name}"></strong>さん
+		</p>
+
+		<p>
+			アカウント種別：
+			<span th:text="${loginUser.role == 'MANAGER' ? '管理者' : '一般社員'}"></span>
+		</p>
+
+		<p>
+			所属チーム：
+			<span th:text="${loginUser.team.name}"></span>
+		</p>
+	</div>
+
+	<form th:action="@{/logout}" method="post">
+		<button type="submit">ログアウト</button>
+	</form>
+
+	<!-- 一般社員だけに新規登録リンクを表示する -->
+	<a th:if="${loginUser.role == 'USER'}" th:href="@{/call-records/new}">
+		架電記録を登録する
+	</a>
+
+	<table border="1">
+		<thead>
+			<tr>
+				<th>活動日</th>
+				<th>架電件数</th>
+				<th>社長対話件数</th>
+				<th>アポイント件数</th>
+				<th>操作</th>
+			</tr>
+		</thead>
+
+		<tbody>
+			<tr th:each="record : ${callRecords}">
+
+				<td th:text="${record.activityDate}"></td>
+				<td th:text="${record.callCount}"></td>
+				<td th:text="${record.presidentTalkCount}"></td>
+				<td th:text="${record.appointmentCount}"></td>
+
+				<td>
+					<!-- 登録者が存在し、ログイン中のユーザー本人の実績である場合のみ編集を許可する -->
+					<a th:if="${record.user != null and record.user.id == loginUser.id}"
+						th:href="@{/call-records/{id}/edit(id=${record.id})}">
+						編集
+					</a>
+				</td>
+
+			</tr>
+		</tbody>
+	</table>
+
 </body>
+
 </html>

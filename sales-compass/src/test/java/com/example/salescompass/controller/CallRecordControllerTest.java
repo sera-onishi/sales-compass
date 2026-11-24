@@ -1,28 +1,47 @@
+
 package com.example.salescompass.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.Model;
 
 import com.example.salescompass.entity.CallRecord;
+import com.example.salescompass.entity.User;
+import com.example.salescompass.repository.UserRepository;
 import com.example.salescompass.service.CallRecordService;
-
-
-
 
 class CallRecordControllerTest {
 
-	 // T01：登録画面の名前が正しく返されるか
+    // テスト用のログインユーザーを作る
+    private Principal createPrincipal() {
+        Principal principal = mock(Principal.class);
+        when(principal.getName()).thenReturn("sato@example.com");
+        return principal;
+    }
+
+    // T01：一般社員に登録画面の名前が正しく返されるか
     @Test
     void testShowForm() {
-        CallRecordController controller = new CallRecordController(null);
+        CallRecordService service = mock(CallRecordService.class);
+        UserRepository userRepository = mock(UserRepository.class);
 
-        String result = controller.showForm();
+        User user = new User();
+        user.setRole("USER");
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        String result = controller.showForm(createPrincipal());
 
         assertEquals("call-record-form", result);
     }
@@ -31,22 +50,30 @@ class CallRecordControllerTest {
     @Test
     void testSave() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
-        CallRecord callRecord = new CallRecord();
+        UserRepository userRepository = mock(UserRepository.class);
 
-        controller.save(callRecord);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
 
-        verify(service).saveCallRecord(callRecord);
+        CallRecord record = new CallRecord();
+
+        controller.save(record, createPrincipal());
+
+        verify(service).saveCallRecord(record, "sato@example.com");
     }
 
     // T03：登録後のリダイレクト先が正しいか
     @Test
     void testSaveRedirect() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
-        CallRecord callRecord = new CallRecord();
+        UserRepository userRepository = mock(UserRepository.class);
 
-        String result = controller.save(callRecord);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        CallRecord record = new CallRecord();
+
+        String result = controller.save(record, createPrincipal());
 
         assertEquals("redirect:/call-records/new", result);
     }
@@ -55,29 +82,46 @@ class CallRecordControllerTest {
     @Test
     void testShowListCallsService() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
-        controller.showList(model);
+        User user = new User();
 
-        verify(service).findAllCallRecords();
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        controller.showList(model, createPrincipal());
+
+        verify(service).findAllCallRecords("sato@example.com");
     }
 
     // T06：取得した営業実績がModelに渡されるか
     @Test
     void testShowListAddsRecordsToModel() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
+
+        User user = new User();
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
 
         List<CallRecord> records = new ArrayList<>();
         records.add(new CallRecord());
         records.add(new CallRecord());
         records.add(new CallRecord());
 
-        when(service.findAllCallRecords()).thenReturn(records);
+        when(service.findAllCallRecords("sato@example.com"))
+                .thenReturn(records);
 
-        controller.showList(model);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        controller.showList(model, createPrincipal());
 
         verify(model).addAttribute("callRecords", records);
     }
@@ -86,10 +130,18 @@ class CallRecordControllerTest {
     @Test
     void testShowListViewName() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
-        String result = controller.showList(model);
+        User user = new User();
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        String result = controller.showList(model, createPrincipal());
 
         assertEquals("call-record-list", result);
     }
@@ -98,44 +150,59 @@ class CallRecordControllerTest {
     @Test
     void testShowListWhenEmpty() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
+
+        User user = new User();
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
 
         List<CallRecord> records = new ArrayList<>();
 
-        when(service.findAllCallRecords()).thenReturn(records);
+        when(service.findAllCallRecords("sato@example.com"))
+                .thenReturn(records);
 
-        String result = controller.showList(model);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        String result = controller.showList(model, createPrincipal());
 
         verify(model).addAttribute("callRecords", records);
         assertEquals("call-record-list", result);
     }
-    
 
     // T09：編集対象のIDでServiceの取得処理が呼び出されるか
     @Test
     void testShowEditFormCallsService() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
-        controller.showEditForm(1L, model);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
 
-        verify(service).findCallRecordById(1L);
+        controller.showEditForm(1L, model, createPrincipal());
+
+        verify(service).findCallRecordById(1L, "sato@example.com");
     }
 
     // T10：取得した営業実績がModelに渡されるか
     @Test
     void testShowEditFormAddsRecordToModel() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
         CallRecord record = new CallRecord();
 
-        when(service.findCallRecordById(1L)).thenReturn(record);
+        when(service.findCallRecordById(1L, "sato@example.com"))
+                .thenReturn(record);
 
-        controller.showEditForm(1L, model);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        controller.showEditForm(1L, model, createPrincipal());
 
         verify(model).addAttribute("callRecord", record);
     }
@@ -144,10 +211,14 @@ class CallRecordControllerTest {
     @Test
     void testShowEditFormViewName() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
-        String result = controller.showEditForm(1L, model);
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
+        String result =
+                controller.showEditForm(1L, model, createPrincipal());
 
         assertEquals("call-record-edit", result);
     }
@@ -156,25 +227,33 @@ class CallRecordControllerTest {
     @Test
     void testUpdateCallsService() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
+
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
         CallRecord record = new CallRecord();
 
-        controller.update(1L, record);
+        controller.update(1L, record, createPrincipal());
 
-        verify(service).updateCallRecord(1L, record);
+        verify(service).updateCallRecord(
+                1L, record, "sato@example.com");
     }
 
     // T13：更新後のリダイレクト先が正しいか
     @Test
     void testUpdateRedirect() {
         CallRecordService service = mock(CallRecordService.class);
-        CallRecordController controller = new CallRecordController(service);
+        UserRepository userRepository = mock(UserRepository.class);
+
+        CallRecordController controller =
+                new CallRecordController(service, userRepository);
+
         CallRecord record = new CallRecord();
 
-        String result = controller.update(1L, record);
+        String result =
+                controller.update(1L, record, createPrincipal());
 
         assertEquals("redirect:/call-records", result);
     }
-
 }
-
