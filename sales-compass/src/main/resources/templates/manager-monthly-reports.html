@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>チーム月報一覧 | Sales Compass</title>
+</head>
+
+<body>
+
+    <h1>チーム月報一覧</h1>
+
+    <p th:text="'チーム：' + ${data.teamName}"></p>
+
+    <form th:action="@{/manager/monthly-reports}" method="get">
+
+        <label for="month">対象月：</label>
+
+        <input type="month"
+               id="month"
+               name="month"
+               th:value="${selectedMonth}"
+               required>
+
+        <button type="submit">表示</button>
+
+    </form>
+
+    <hr>
+
+    <table border="1">
+
+        <thead>
+            <tr>
+                <th>社員名</th>
+                <th>月報状況</th>
+                <th>架電数</th>
+                <th>社長対話数</th>
+                <th>アポ数</th>
+                <th>良かったこと</th>
+                <th>課題</th>
+                <th>翌月の行動目標</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="member : ${data.members}">
+
+                <td th:text="${member.userName}"></td>
+
+                <td th:text="${member.submitted ? '提出済み' : '未提出'}"></td>
+
+                <td th:text="${member.totalCalls}"></td>
+
+                <td th:text="${member.totalTalks}"></td>
+
+                <td th:text="${member.totalAppointments}"></td>
+
+                <td th:text="${member.goodPoints}"></td>
+
+                <td th:text="${member.challenges}"></td>
+
+                <td th:text="${member.nextMonthGoals}"></td>
+
+            </tr>
+        </tbody>
+
+    </table>
+
+    <p>
+        <a th:href="@{/monthly-summary(month=${selectedMonth})}">
+            月間営業実績に戻る
+        </a>
+    </p>
+
+</body>
+</html>

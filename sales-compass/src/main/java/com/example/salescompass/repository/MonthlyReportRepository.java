@@ -12,12 +12,17 @@ import com.example.salescompass.entity.MonthlyReport;
 public interface MonthlyReportRepository
         extends JpaRepository<MonthlyReport, Long> {
 
-    // 指定したユーザー・年月の月報を取得
+    // F08：指定した社員・対象月の月報を取得
     Optional<MonthlyReport> findByUserIdAndTargetMonth(
             Long userId,
             YearMonth targetMonth);
 
-    // 指定したユーザーの月報を新しい月から順番に取得
+    // F09：社員の月報履歴を新しい順に取得
     List<MonthlyReport> findByUserIdOrderByTargetMonthDesc(
             Long userId);
+
+    // F10：チームの指定月の月報を取得
+    List<MonthlyReport> findByUserTeamIdAndTargetMonth(
+            Long teamId,
+            YearMonth targetMonth);
 }

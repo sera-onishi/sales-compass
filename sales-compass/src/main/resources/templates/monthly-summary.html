@@ -179,4 +179,10 @@
     </p>
 
 </body>
+
+<div th:if="${summary.manager}">
+    <a th:href="@{/manager/monthly-reports(month=${selectedMonth})}">
+        チームの月報を確認する
+    </a>
+</div>
 </html>

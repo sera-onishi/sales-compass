@@ -20,11 +20,10 @@ public class MonthlyReportController {
 
     public MonthlyReportController(
             MonthlyReportService monthlyReportService) {
-
         this.monthlyReportService = monthlyReportService;
     }
 
-    // F08：月報の作成・編集画面
+    // F08：月報作成・編集
     @GetMapping("/monthly-reports/edit")
     public String showEditForm(
             @RequestParam(required = false) String month,
@@ -42,7 +41,7 @@ public class MonthlyReportController {
         return "monthly-report";
     }
 
-    // F08：月報を保存
+    // F08：月報保存
     @PostMapping("/monthly-reports")
     public String saveReport(
             @RequestParam String month,
@@ -68,7 +67,7 @@ public class MonthlyReportController {
                 + targetMonth;
     }
 
-    // F09：過去の月報一覧画面
+    // F09：自分の月報履歴
     @GetMapping("/monthly-reports")
     public String showReportHistory(
             Principal principal,
@@ -82,13 +81,29 @@ public class MonthlyReportController {
         return "monthly-report-list";
     }
 
-    // 対象月の変換
-    private YearMonth parseMonth(String month) {
+    // F10：管理者用チーム月報一覧
+    @GetMapping("/manager/monthly-reports")
+    public String showManagerReports(
+            @RequestParam(required = false) String month,
+            Principal principal,
+            Model model) {
 
+        YearMonth targetMonth = parseMonth(month);
+
+        model.addAttribute(
+                "data",
+                monthlyReportService.getManagerMonthlyReports(
+                        principal.getName(), targetMonth));
+
+        model.addAttribute("selectedMonth", targetMonth.toString());
+
+        return "manager-monthly-reports";
+    }
+
+    private YearMonth parseMonth(String month) {
         if (month == null || month.isBlank()) {
             return YearMonth.now();
         }
-
         return YearMonth.parse(month);
     }
 }
