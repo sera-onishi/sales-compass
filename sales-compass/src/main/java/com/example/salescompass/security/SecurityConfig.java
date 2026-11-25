@@ -1,3 +1,4 @@
+
 package com.example.salescompass.security;
 
 import org.springframework.context.annotation.Bean;
@@ -11,19 +12,39 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
 
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/css/**", "/js/**").permitAll()
+
+                .requestMatchers(
+                    "/login",
+                    "/css/**",
+                    "/js/**"
+                ).permitAll()
+
+                // 管理者専用
+                .requestMatchers("/manager/**")
+                .hasRole("MANAGER")
+
+                // 一般社員専用
+                .requestMatchers(
+                    "/monthly-reports",
+                    "/monthly-reports/**"
+                ).hasRole("USER")
+
+                // その他はログインが必要
                 .anyRequest().authenticated()
             )
+
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")
                 .defaultSuccessUrl("/call-records", true)
                 .permitAll()
             )
+
             .logout(logout -> logout
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
