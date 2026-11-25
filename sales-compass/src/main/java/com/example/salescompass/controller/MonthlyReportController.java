@@ -16,62 +16,79 @@ import com.example.salescompass.service.MonthlyReportService;
 @Controller
 public class MonthlyReportController {
 
-	private final MonthlyReportService monthlyReportService;
+    private final MonthlyReportService monthlyReportService;
 
-	public MonthlyReportController(
-			MonthlyReportService monthlyReportService) {
-		this.monthlyReportService = monthlyReportService;
-	}
+    public MonthlyReportController(
+            MonthlyReportService monthlyReportService) {
 
-	// 月報の入力・編集画面
-	@GetMapping("/monthly-reports/edit")
-	public String showEditForm(
-			@RequestParam(required = false) String month,
-			Principal principal,
-			Model model) {
+        this.monthlyReportService = monthlyReportService;
+    }
 
-		YearMonth targetMonth = parseMonth(month);
+    // F08：月報の作成・編集画面
+    @GetMapping("/monthly-reports/edit")
+    public String showEditForm(
+            @RequestParam(required = false) String month,
+            Principal principal,
+            Model model) {
 
-		var report = monthlyReportService.findMyReport(
-				principal.getName(), targetMonth);
+        YearMonth targetMonth = parseMonth(month);
 
-		model.addAttribute("report", report);
-		model.addAttribute("selectedMonth", targetMonth.toString());
+        var report = monthlyReportService.findMyReport(
+                principal.getName(), targetMonth);
 
-		return "monthly-report";
-	}
+        model.addAttribute("report", report);
+        model.addAttribute("selectedMonth", targetMonth.toString());
 
-	// 月報の保存
-	@PostMapping("/monthly-reports")
-	public String saveReport(
-			@RequestParam String month,
-			@RequestParam(defaultValue = "") String goodPoints,
-			@RequestParam(defaultValue = "") String challenges,
-			@RequestParam(defaultValue = "") String nextMonthGoals,
-			Principal principal,
-			RedirectAttributes redirectAttributes) {
+        return "monthly-report";
+    }
 
-		YearMonth targetMonth = YearMonth.parse(month);
+    // F08：月報を保存
+    @PostMapping("/monthly-reports")
+    public String saveReport(
+            @RequestParam String month,
+            @RequestParam(defaultValue = "") String goodPoints,
+            @RequestParam(defaultValue = "") String challenges,
+            @RequestParam(defaultValue = "") String nextMonthGoals,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
 
-		monthlyReportService.saveMyReport(
-				principal.getName(),
-				targetMonth,
-				goodPoints,
-				challenges,
-				nextMonthGoals);
+        YearMonth targetMonth = YearMonth.parse(month);
 
-		redirectAttributes.addFlashAttribute(
-				"successMessage", "月報を保存しました。");
+        monthlyReportService.saveMyReport(
+                principal.getName(),
+                targetMonth,
+                goodPoints,
+                challenges,
+                nextMonthGoals);
 
-		return "redirect:/monthly-reports/edit?month="
-				+ targetMonth;
-	}
-	
-	private YearMonth parseMonth(String month) {
-	    if (month == null || month.isBlank()) {
-	        return YearMonth.now();
-	    }
+        redirectAttributes.addFlashAttribute(
+                "successMessage", "月報を保存しました。");
 
-	    return YearMonth.parse(month);
-	}
+        return "redirect:/monthly-reports/edit?month="
+                + targetMonth;
+    }
+
+    // F09：過去の月報一覧画面
+    @GetMapping("/monthly-reports")
+    public String showReportHistory(
+            Principal principal,
+            Model model) {
+
+        model.addAttribute(
+                "reports",
+                monthlyReportService.findMyReportHistory(
+                        principal.getName()));
+
+        return "monthly-report-list";
+    }
+
+    // 対象月の変換
+    private YearMonth parseMonth(String month) {
+
+        if (month == null || month.isBlank()) {
+            return YearMonth.now();
+        }
+
+        return YearMonth.parse(month);
+    }
 }

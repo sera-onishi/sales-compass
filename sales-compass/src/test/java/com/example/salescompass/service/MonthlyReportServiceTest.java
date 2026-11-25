@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +39,6 @@ class MonthlyReportServiceTest {
 
     @BeforeEach
     void setUp() {
-
         user = new User();
         user.setEmail("sato@example.com");
         user.setRole("USER");
@@ -46,7 +46,10 @@ class MonthlyReportServiceTest {
         month = YearMonth.of(2026, 11);
     }
 
-    // ① 月報が存在しない場合、新規作成できる
+    // =========================
+    // F08：月報の作成・編集
+    // =========================
+
     @Test
     void 月報を新規作成できる() {
 
@@ -73,7 +76,6 @@ class MonthlyReportServiceTest {
         ));
     }
 
-    // ② 既存の月報を編集できる
     @Test
     void 既存の月報を更新できる() {
 
@@ -103,7 +105,6 @@ class MonthlyReportServiceTest {
         verify(monthlyReportRepository).save(existingReport);
     }
 
-    // ③ 管理者は月報を作成・編集できない
     @Test
     void 管理者は月報を保存できない() {
 
@@ -125,7 +126,6 @@ class MonthlyReportServiceTest {
         verify(monthlyReportRepository, never()).save(any());
     }
 
-    // ④ 保存済みの月報を取得できる
     @Test
     void 保存済みの月報を取得できる() {
 
@@ -147,5 +147,85 @@ class MonthlyReportServiceTest {
 
         assertSame(existingReport, result);
         assertEquals("保存済みの内容", result.getGoodPoints());
+    }
+
+    // =========================
+    // F09：過去の月報一覧
+    // =========================
+
+    // ① 自分の月報履歴を取得できる
+    @Test
+    void 自分の月報履歴を取得できる() {
+
+        MonthlyReport novemberReport = new MonthlyReport();
+        novemberReport.setUser(user);
+        novemberReport.setTargetMonth(YearMonth.of(2026, 11));
+        novemberReport.setGoodPoints("11月の振り返り");
+
+        MonthlyReport octoberReport = new MonthlyReport();
+        octoberReport.setUser(user);
+        octoberReport.setTargetMonth(YearMonth.of(2026, 10));
+        octoberReport.setGoodPoints("10月の振り返り");
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        when(monthlyReportRepository
+                .findByUserIdOrderByTargetMonthDesc(null))
+                .thenReturn(List.of(novemberReport, octoberReport));
+
+        List<MonthlyReport> result =
+                monthlyReportService.findMyReportHistory(
+                        "sato@example.com");
+
+        assertEquals(2, result.size());
+
+        assertEquals(
+                YearMonth.of(2026, 11),
+                result.get(0).getTargetMonth());
+
+        assertEquals(
+                YearMonth.of(2026, 10),
+                result.get(1).getTargetMonth());
+
+        verify(monthlyReportRepository)
+                .findByUserIdOrderByTargetMonthDesc(null);
+    }
+
+    // ② 月報がない場合、空の一覧を取得する
+    @Test
+    void 月報がない場合は空の一覧を返す() {
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        when(monthlyReportRepository
+                .findByUserIdOrderByTargetMonthDesc(null))
+                .thenReturn(List.of());
+
+        List<MonthlyReport> result =
+                monthlyReportService.findMyReportHistory(
+                        "sato@example.com");
+
+        assertTrue(result.isEmpty());
+    }
+
+    // ③ 管理者は社員用の月報履歴を取得できない
+    @Test
+    void 管理者は月報履歴を取得できない() {
+
+        user.setRole("MANAGER");
+
+        when(userRepository.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> monthlyReportService.findMyReportHistory(
+                        "sato@example.com")
+        );
+
+        verify(monthlyReportRepository, never())
+                .findByUserIdOrderByTargetMonthDesc(any());
     }
 }

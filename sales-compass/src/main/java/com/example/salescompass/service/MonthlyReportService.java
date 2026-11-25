@@ -2,6 +2,7 @@
 package com.example.salescompass.service;
 
 import java.time.YearMonth;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -27,7 +28,7 @@ public class MonthlyReportService {
         this.userRepository = userRepository;
     }
 
-    // 自分の月報を取得する。なければ入力用の空データを返す
+    // F08：自分の月報を取得
     public MonthlyReport findMyReport(
             String email, YearMonth month) {
 
@@ -44,7 +45,7 @@ public class MonthlyReportService {
                 });
     }
 
-    // 月報を新規作成または更新する
+    // F08：月報を新規作成または更新
     @Transactional
     public void saveMyReport(
             String email,
@@ -73,16 +74,32 @@ public class MonthlyReportService {
         monthlyReportRepository.save(report);
     }
 
+    // F09：自分の過去の月報を一覧取得
+    @Transactional(readOnly = true)
+    public List<MonthlyReport> findMyReportHistory(String email) {
+
+        User user = findLoginUser(email);
+
+        checkUserRole(user);
+
+        return monthlyReportRepository
+                .findByUserIdOrderByTargetMonthDesc(user.getId());
+    }
+
+    // ログインユーザーを取得
     private User findLoginUser(String email) {
+
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException(
                         "ユーザーが見つかりません"));
     }
 
+    // 一般社員だけが月報を操作できる
     private void checkUserRole(User user) {
+
         if (!"USER".equals(user.getRole())) {
             throw new AccessDeniedException(
-                    "月報の作成・編集権限がありません");
+                    "月報の操作権限がありません");
         }
     }
 }
