@@ -19,18 +19,17 @@ public class MonthlySummaryController {
 
     public MonthlySummaryController(
             MonthlySummaryService monthlySummaryService) {
-
         this.monthlySummaryService = monthlySummaryService;
     }
 
-    // F06：月間実績集計画面を表示する
+    // F06・F07：月間実績と前月比較を表示する
     @GetMapping("/monthly-summary")
     public String showMonthlySummary(
             @RequestParam(required = false) String month,
             Principal principal,
             Model model) {
 
-        // ① 対象月を設定（指定がなければ当月）
+        // ① 対象月を設定する
         YearMonth targetMonth = YearMonth.now();
 
         if (month != null && !month.isBlank()) {
@@ -42,18 +41,26 @@ public class MonthlySummaryController {
             }
         }
 
-        // ② Serviceに集計を依頼する
-        var summary = monthlySummaryService.getMonthlySummary(
-                principal.getName(),
-                targetMonth);
+        // ② 当月と前月の実績を取得・比較する
+        var comparison =
+                monthlySummaryService.getMonthlyComparison(
+                        principal.getName(),
+                        targetMonth);
 
-        // ③ 集計結果をHTMLへ渡す
-        model.addAttribute("summary", summary);
+        // ③ HTMLに必要なデータを渡す
+        model.addAttribute(
+                "summary",
+                comparison.current());
+
+        model.addAttribute(
+                "comparison",
+                comparison);
+
         model.addAttribute(
                 "selectedMonth",
                 targetMonth.toString());
 
-        // ④ 表示するHTMLを指定する
+        // ④ HTMLを表示する
         return "monthly-summary";
     }
 }

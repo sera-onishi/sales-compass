@@ -158,4 +158,35 @@ public class MonthlySummaryService {
             int totalAppointments,
             List<MemberSummary> members) {
     }
+    
+ // F07：当月と前月の実績を比較する
+    public MonthlyComparison getMonthlyComparison(
+            String email, YearMonth month) {
+
+        // 当月の実績を取得
+        MonthlySummary current =
+                getMonthlySummary(email, month);
+
+        // 前月の実績を取得
+        MonthlySummary previous =
+                getMonthlySummary(email, month.minusMonths(1));
+
+        // 比較結果を作成
+        return new MonthlyComparison(
+                current,
+                previous,
+                current.totalCalls() - previous.totalCalls(),
+                current.totalTalks() - previous.totalTalks(),
+                current.totalAppointments()
+                        - previous.totalAppointments());
+    }
+
+    // F07：比較結果をまとめるデータ
+    public record MonthlyComparison(
+            MonthlySummary current,
+            MonthlySummary previous,
+            int callsDifference,
+            int talksDifference,
+            int appointmentsDifference) {
+    }
 }
