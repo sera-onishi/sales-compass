@@ -95,19 +95,26 @@ class CallRecordServiceTest {
         assertSame(user, record.getUser());
     }
 
+
     // T03：一般社員は自分の記録だけ取得するか
     @Test
     void testFindAllCallRecordsForUser() {
+
         CallRecordRepository recordRepository =
                 mock(CallRecordRepository.class);
         UserRepository userRepository =
                 mock(UserRepository.class);
 
         User user = createUser();
-        List<CallRecord> records = List.of(new CallRecord());
+
+        CallRecord record = new CallRecord();
+        record.setActivityDate(LocalDate.of(2026, 11, 24));
+
+        List<CallRecord> records = List.of(record);
 
         when(userRepository.findByEmail("sato@example.com"))
                 .thenReturn(Optional.of(user));
+
         when(recordRepository.findByUserId(1L))
                 .thenReturn(records);
 
@@ -124,16 +131,22 @@ class CallRecordServiceTest {
     // T04：管理者は同じチームの記録を取得するか
     @Test
     void testFindAllCallRecordsForManager() {
+
         CallRecordRepository recordRepository =
                 mock(CallRecordRepository.class);
         UserRepository userRepository =
                 mock(UserRepository.class);
 
         User manager = createManager();
-        List<CallRecord> records = List.of(new CallRecord());
+
+        CallRecord record = new CallRecord();
+        record.setActivityDate(LocalDate.of(2026, 11, 24));
+
+        List<CallRecord> records = List.of(record);
 
         when(userRepository.findByEmail("tanaka@example.com"))
                 .thenReturn(Optional.of(manager));
+
         when(recordRepository.findByUserTeamId(1L))
                 .thenReturn(records);
 
@@ -146,6 +159,7 @@ class CallRecordServiceTest {
         assertEquals(records, result);
         verify(recordRepository).findByUserTeamId(1L);
     }
+
 
     // T05：管理者は架電記録を登録できないか
     @Test

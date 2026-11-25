@@ -1,19 +1,33 @@
 
 package com.example.salescompass.repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.example.salescompass.entity.CallRecord;
 
-// 営業実績のDB操作を担当するRepository
 public interface CallRecordRepository
         extends JpaRepository<CallRecord, Long> {
 
-    // 指定した社員の営業実績を取得
+    // F04：指定した社員の営業実績を取得
     List<CallRecord> findByUserId(Long userId);
 
-    // 指定したチームの営業実績を取得
+    // F04：指定したチームの営業実績を取得
     List<CallRecord> findByUserTeamId(Long teamId);
+
+    // F06：指定した社員の対象月の営業実績を取得
+    List<CallRecord>
+            findByUserIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(
+                    Long userId,
+                    LocalDate startDate,
+                    LocalDate endDate);
+
+    // F06：指定したチームの対象月の営業実績を取得
+    List<CallRecord>
+            findByUserTeamIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(
+                    Long teamId,
+                    LocalDate startDate,
+                    LocalDate endDate);
 }

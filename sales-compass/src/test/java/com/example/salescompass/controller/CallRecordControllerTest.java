@@ -78,14 +78,17 @@ class CallRecordControllerTest {
         assertEquals("redirect:/call-records/new", result);
     }
 
+
     // T05：Serviceの一覧取得処理が呼び出されるか
     @Test
     void testShowListCallsService() {
+
         CallRecordService service = mock(CallRecordService.class);
         UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
         User user = new User();
+        user.setRole("USER");
 
         when(userRepository.findByEmail("sato@example.com"))
                 .thenReturn(Optional.of(user));
@@ -93,19 +96,22 @@ class CallRecordControllerTest {
         CallRecordController controller =
                 new CallRecordController(service, userRepository);
 
-        controller.showList(model, createPrincipal());
+        controller.showList(null, null, model, createPrincipal());
 
-        verify(service).findAllCallRecords("sato@example.com");
+        verify(service).findAllCallRecords(
+                "sato@example.com", null, "today");
     }
 
     // T06：取得した営業実績がModelに渡されるか
     @Test
     void testShowListAddsRecordsToModel() {
+
         CallRecordService service = mock(CallRecordService.class);
         UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
         User user = new User();
+        user.setRole("USER");
 
         when(userRepository.findByEmail("sato@example.com"))
                 .thenReturn(Optional.of(user));
@@ -115,13 +121,14 @@ class CallRecordControllerTest {
         records.add(new CallRecord());
         records.add(new CallRecord());
 
-        when(service.findAllCallRecords("sato@example.com"))
+        when(service.findAllCallRecords(
+                "sato@example.com", null, "today"))
                 .thenReturn(records);
 
         CallRecordController controller =
                 new CallRecordController(service, userRepository);
 
-        controller.showList(model, createPrincipal());
+        controller.showList(null, null, model, createPrincipal());
 
         verify(model).addAttribute("callRecords", records);
     }
@@ -129,11 +136,13 @@ class CallRecordControllerTest {
     // T07：一覧画面の名前が正しく返されるか
     @Test
     void testShowListViewName() {
+
         CallRecordService service = mock(CallRecordService.class);
         UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
         User user = new User();
+        user.setRole("USER");
 
         when(userRepository.findByEmail("sato@example.com"))
                 .thenReturn(Optional.of(user));
@@ -141,36 +150,42 @@ class CallRecordControllerTest {
         CallRecordController controller =
                 new CallRecordController(service, userRepository);
 
-        String result = controller.showList(model, createPrincipal());
+        String result = controller.showList(
+                null, null, model, createPrincipal());
 
         assertEquals("call-record-list", result);
     }
 
     // T08：営業実績が0件でも正常に処理できるか
     @Test
-    void testShowListWhenEmpty() {
+    void testShowListWhenEmpty1() {
+
         CallRecordService service = mock(CallRecordService.class);
         UserRepository userRepository = mock(UserRepository.class);
         Model model = mock(Model.class);
 
         User user = new User();
+        user.setRole("USER");
 
         when(userRepository.findByEmail("sato@example.com"))
                 .thenReturn(Optional.of(user));
 
         List<CallRecord> records = new ArrayList<>();
 
-        when(service.findAllCallRecords("sato@example.com"))
+        when(service.findAllCallRecords(
+                "sato@example.com", null, "today"))
                 .thenReturn(records);
 
         CallRecordController controller =
                 new CallRecordController(service, userRepository);
 
-        String result = controller.showList(model, createPrincipal());
+        String result = controller.showList(
+                null, null, model, createPrincipal());
 
         verify(model).addAttribute("callRecords", records);
         assertEquals("call-record-list", result);
     }
+
 
     // T09：編集対象のIDでServiceの取得処理が呼び出されるか
     @Test

@@ -1,6 +1,9 @@
 
 package com.example.salescompass.service;
 
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -16,104 +19,164 @@ import com.example.salescompass.repository.UserRepository;
 @Service
 public class CallRecordService {
 
-	// ① Repositoryの参照を保存するフィールド
-	private final CallRecordRepository callRecordRepository;
-	private final UserRepository userRepository;
+    private final CallRecordRepository callRecordRepository;
+    private final UserRepository userRepository;
 
-	// ② SpringからRepositoryを受け取る
-	public CallRecordService(
-			CallRecordRepository callRecordRepository,
-			UserRepository userRepository) {
+    public CallRecordService(
+            CallRecordRepository callRecordRepository,
+            UserRepository userRepository) {
 
-		this.callRecordRepository = callRecordRepository;
-		this.userRepository = userRepository;
-	}
+        this.callRecordRepository = callRecordRepository;
+        this.userRepository = userRepository;
+    }
 
-	// ③ メールアドレスからログイン中の社員を取得する
-	private User findLoginUser(String email) {
-		return userRepository.findByEmail(email)
-				.orElseThrow(() -> new NoSuchElementException("ユーザーが見つかりません"));
-	}
+    private User findLoginUser(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "ユーザーが見つかりません"));
+    }
 
-	// F03：一般社員だけが営業実績を登録できる
-	public CallRecord saveCallRecord(
-			CallRecord callRecord, String email) {
+    // F03：一般社員だけ営業実績を登録
+    public CallRecord saveCallRecord(
+            CallRecord callRecord, String email) {
 
-		User loginUser = findLoginUser(email);
+        User loginUser = findLoginUser(email);
 
-		// 管理者は営業実績を登録できない
-		if (!"USER".equals(loginUser.getRole())) {
-			throw new AccessDeniedException("登録権限がありません");
-		}
+        if (!"USER".equals(loginUser.getRole())) {
+            throw new AccessDeniedException(
+                    "登録権限がありません");
+        }
 
-		// 登録した社員を営業実績に紐づける
-		callRecord.setUser(loginUser);
+        callRecord.setUser(loginUser);
+        return callRecordRepository.save(callRecord);
+    }
 
-		return callRecordRepository.save(callRecord);
-	}
+    // F04：従来の一覧取得
+    public List<CallRecord> findAllCallRecords(String email) {
+        return findAllCallRecords(email, null, "all");
+    }
 
-	// F04：ログイン中の社員に応じた一覧を取得する
-	public List<CallRecord> findAllCallRecords(String email) {
+    // F06：担当者・期間による絞り込み
+    public List<CallRecord> findAllCallRecords(
+            String email, Long userId, String period) {
 
-		User loginUser = findLoginUser(email);
+        User loginUser = findLoginUser(email);
+        List<CallRecord> records;
 
-		if ("MANAGER".equals(loginUser.getRole())) {
+        if ("MANAGER".equals(loginUser.getRole())) {
 
-			if (loginUser.getTeam() == null) {
-				throw new IllegalStateException("所属チームがありません");
-			}
+            if (loginUser.getTeam() == null) {
+                throw new IllegalStateException(
+                        "所属チームがありません");
+            }
 
-			return callRecordRepository.findByUserTeamId(
-					loginUser.getTeam().getId());
-		}
+            records = callRecordRepository.findByUserTeamId(
+                    loginUser.getTeam().getId());
 
-		return callRecordRepository.findByUserId(
-				loginUser.getId());
-	}
+        } else if ("USER".equals(loginUser.getRole())) {
 
-	// F05：自分の営業実績だけをIDで取得する
-	public CallRecord findCallRecordById(Long id, String email) {
+            records = callRecordRepository.findByUserId(
+                    loginUser.getId());
 
-		User loginUser = findLoginUser(email);
+        } else {
+            throw new AccessDeniedException(
+                    "閲覧権限がありません");
+        }
 
-		CallRecord record = callRecordRepository.findById(id)
-				.orElseThrow(() -> new NoSuchElementException("営業実績が見つかりません"));
+        LocalDate today = LocalDate.now();
+        YearMonth currentMonth = YearMonth.from(today);
 
-		// 登録者が存在し、ログイン中のユーザー本人の実績なら取得する
-		if (record.getUser() != null
-				&& record.getUser().getId().equals(loginUser.getId())) {
-			return record;
-		}
+        String selectedPeriod =
+                period == null ? "today" : period;
 
-		// 他人の営業実績は編集画面を開けない
-		throw new AccessDeniedException("編集権限がありません");
-	}
+        return records.stream()
 
-	// F05：自分の営業実績だけ編集する
-	@Transactional
-	public void updateCallRecord(
-			Long id, CallRecord callRecord, String email) {
+                // 管理者のみ担当者で絞り込む
+                .filter(record ->
+                        !"MANAGER".equals(loginUser.getRole())
+                        || userId == null
+                        || (record.getUser() != null
+                            && userId.equals(
+                                    record.getUser().getId())))
 
-		User loginUser = findLoginUser(email);
+                // 期間で絞り込む
+                .filter(record -> {
+                    LocalDate date = record.getActivityDate();
 
-		CallRecord existingRecord = callRecordRepository.findById(id)
-				.orElseThrow(() -> new NoSuchElementException("営業実績が見つかりません"));
+                    if (date == null) {
+                        return false;
+                    }
 
-		// 他人の営業実績は編集できない
-		if (existingRecord.getUser() == null
-				|| !existingRecord.getUser().getId()
-						.equals(loginUser.getId())) {
+                    return switch (selectedPeriod) {
+                        case "today" -> date.equals(today);
+                        case "month" ->
+                                YearMonth.from(date)
+                                        .equals(currentMonth);
+                        case "all" -> true;
+                        default -> false;
+                    };
+                })
 
-			throw new AccessDeniedException("編集権限がありません");
-		}
+                // 新しい日付を先に表示
+                .sorted(Comparator.comparing(
+                        CallRecord::getActivityDate).reversed())
 
-		existingRecord.setActivityDate(callRecord.getActivityDate());
-		existingRecord.setCallCount(callRecord.getCallCount());
-		existingRecord.setPresidentTalkCount(
-				callRecord.getPresidentTalkCount());
-		existingRecord.setAppointmentCount(
-				callRecord.getAppointmentCount());
+                .toList();
+    }
 
-		callRecordRepository.save(existingRecord);
-	}
+    // F05：自分の営業実績だけ取得
+    public CallRecord findCallRecordById(
+            Long id, String email) {
+
+        User loginUser = findLoginUser(email);
+
+        CallRecord record = callRecordRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "営業実績が見つかりません"));
+
+        if (record.getUser() != null
+                && record.getUser().getId()
+                        .equals(loginUser.getId())) {
+            return record;
+        }
+
+        throw new AccessDeniedException(
+                "編集権限がありません");
+    }
+
+    // F05：自分の営業実績だけ編集
+    @Transactional
+    public void updateCallRecord(
+            Long id, CallRecord callRecord, String email) {
+
+        User loginUser = findLoginUser(email);
+
+        CallRecord existingRecord =
+                callRecordRepository.findById(id)
+                        .orElseThrow(() ->
+                                new NoSuchElementException(
+                                        "営業実績が見つかりません"));
+
+        if (existingRecord.getUser() == null
+                || !existingRecord.getUser().getId()
+                        .equals(loginUser.getId())) {
+
+            throw new AccessDeniedException(
+                    "編集権限がありません");
+        }
+
+        existingRecord.setActivityDate(
+                callRecord.getActivityDate());
+
+        existingRecord.setCallCount(
+                callRecord.getCallCount());
+
+        existingRecord.setPresidentTalkCount(
+                callRecord.getPresidentTalkCount());
+
+        existingRecord.setAppointmentCount(
+                callRecord.getAppointmentCount());
+
+        callRecordRepository.save(existingRecord);
+    }
 }

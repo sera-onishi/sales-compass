@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.salescompass.entity.CallRecord;
 import com.example.salescompass.entity.User;
@@ -63,22 +64,42 @@ public class CallRecordController {
 
     // F04：営業実績の一覧を表示する
     @GetMapping("/call-records")
-    public String showList(Model model, Principal principal) {
+    public String showList(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String period,
+            Model model,
+            Principal principal) {
 
-        // ログイン中のメールアドレスを取得
         String email = principal.getName();
 
-        // ログイン中の社員情報を取得
-        User loginUser = userRepository.findByEmail(email)
+        User user = userRepository.findByEmail(email)
                 .orElseThrow();
 
-        // ログイン中の社員に応じた実績を取得
-        List<CallRecord> records =
-                callRecordService.findAllCallRecords(email);
+        String selectedPeriod =
+                period == null ? "today" : period;
 
-        // HTMLに渡す
+        List<CallRecord> records =
+                callRecordService.findAllCallRecords(
+                        email, userId, selectedPeriod);
+
         model.addAttribute("callRecords", records);
-        model.addAttribute("loginUser", loginUser);
+        model.addAttribute("loginUser", user);
+        model.addAttribute("selectedUserId", userId);
+        model.addAttribute("selectedPeriod", selectedPeriod);
+
+        // 管理者の場合、所属チームの社員一覧を取得
+        if ("MANAGER".equals(user.getRole())) {
+
+            if (user.getTeam() == null) {
+                throw new IllegalStateException(
+                        "所属チームがありません");
+            }
+
+            List<User> teamMembers = userRepository.findByTeamId(
+                    user.getTeam().getId());
+
+            model.addAttribute("teamMembers", teamMembers);
+        }
 
         return "call-record-list";
     }
