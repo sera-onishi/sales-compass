@@ -4,75 +4,192 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>チーム月報一覧 | Sales Compass</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-    <h1>チーム月報一覧</h1>
+    <!-- 全画面共通ヘッダー -->
+    <div th:replace="~{fragments/header :: commonHeader}"></div>
 
-    <p th:text="'チーム：' + ${data.teamName}"></p>
+    <main class="page-container">
 
-    <form th:action="@{/manager/monthly-reports}" method="get">
+        <!-- ページタイトル -->
+        <header class="app-header">
+            <div>
+                <h1>チーム月報一覧</h1>
+            </div>
+        </header>
 
-        <label for="month">対象月：</label>
+        <!-- チーム情報 -->
+        <section class="content-card team-info-card">
 
-        <input type="month"
-               id="month"
-               name="month"
-               th:value="${selectedMonth}"
-               required>
+            <p class="team-label">対象チーム</p>
 
-        <button type="submit">表示</button>
+            <h2 th:text="${data.teamName}">
+                チーム名
+            </h2>
 
-    </form>
+            <p class="form-description">
+                メンバーごとの架電実績と月報を確認できます。
+            </p>
 
-    <hr>
+        </section>
 
-    <table border="1">
+        <!-- 対象月の選択 -->
+        <section class="content-card month-selector-card">
 
-        <thead>
-            <tr>
-                <th>社員名</th>
-                <th>月報状況</th>
-                <th>架電数</th>
-                <th>社長対話数</th>
-                <th>アポ数</th>
-                <th>良かったこと</th>
-                <th>課題</th>
-                <th>翌月の行動目標</th>
-            </tr>
-        </thead>
+            <form th:action="@{/manager/monthly-reports}"
+                  method="get"
+                  class="month-selector-form">
 
-        <tbody>
-            <tr th:each="member : ${data.members}">
+                <div class="form-group">
 
-                <td th:text="${member.userName}"></td>
+                    <label for="month">対象月</label>
 
-                <td th:text="${member.submitted ? '提出済み' : '未提出'}"></td>
+                    <input type="month"
+                           id="month"
+                           name="month"
+                           th:value="${selectedMonth}"
+                           required>
 
-                <td th:text="${member.totalCalls}"></td>
+                </div>
 
-                <td th:text="${member.totalTalks}"></td>
+                <button type="submit">
+                    表示する
+                </button>
 
-                <td th:text="${member.totalAppointments}"></td>
+            </form>
 
-                <td th:text="${member.goodPoints}"></td>
+        </section>
 
-                <td th:text="${member.challenges}"></td>
+        <!-- メンバーがいない場合 -->
+        <section th:if="${#lists.isEmpty(data.members)}"
+                 class="content-card empty-report-card">
 
-                <td th:text="${member.nextMonthGoals}"></td>
+            <h2>メンバーがいません</h2>
 
-            </tr>
-        </tbody>
+            <p>
+                表示できるメンバーがいません。
+            </p>
 
-    </table>
+        </section>
 
-    <p>
-        <a th:href="@{/monthly-summary(month=${selectedMonth})}">
-            月間営業実績に戻る
-        </a>
-    </p>
+        <!-- 社員別カード一覧 -->
+        <section class="manager-member-list"
+                 th:unless="${#lists.isEmpty(data.members)}">
+
+            <h2>メンバー別の月報</h2>
+
+            <!-- 社員1人分のカード -->
+            <article class="member-report-card"
+                     th:each="member : ${data.members}">
+
+                <!-- 社員名と提出状況 -->
+                <header class="member-report-header">
+
+                    <h3 th:text="${member.userName}">
+                        社員名
+                    </h3>
+
+                    <span class="report-status"
+                          th:classappend="${member.submitted} ? 'status-submitted' : 'status-pending'"
+                          th:text="${member.submitted ? '提出済み' : '未提出'}">
+                    </span>
+
+                </header>
+
+                <!-- 架電実績 -->
+                <div class="member-stats">
+
+                    <div class="member-stat">
+
+                        <p>架電数</p>
+
+                        <div>
+                            <strong th:text="${member.totalCalls}">0</strong>
+                            <span>件</span>
+                        </div>
+
+                    </div>
+
+                    <div class="member-stat">
+
+                        <p>社長対話数</p>
+
+                        <div>
+                            <strong th:text="${member.totalTalks}">0</strong>
+                            <span>件</span>
+                        </div>
+
+                    </div>
+
+                    <div class="member-stat">
+
+                        <p>アポ数</p>
+
+                        <div>
+                            <strong th:text="${member.totalAppointments}">0</strong>
+                            <span>件</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- 提出済みの月報 -->
+                <div th:if="${member.submitted}"
+                     class="member-reflection">
+
+                    <div class="reflection-item">
+
+                        <h4>良かったこと</h4>
+
+                        <p th:text="${member.goodPoints}">
+                            良かったこと
+                        </p>
+
+                    </div>
+
+                    <div class="reflection-item">
+
+                        <h4>課題</h4>
+
+                        <p th:text="${member.challenges}">
+                            課題
+                        </p>
+
+                    </div>
+
+                    <div class="reflection-item">
+
+                        <h4>翌月の行動目標</h4>
+
+                        <p th:text="${member.nextMonthGoals}">
+                            翌月の行動目標
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- 未提出の場合 -->
+                <div th:unless="${member.submitted}"
+                     class="member-report-pending">
+
+                    <p>月報はまだ提出されていません。</p>
+
+                </div>
+
+            </article>
+
+        </section>
+
+    </main>
 
 </body>
 </html>

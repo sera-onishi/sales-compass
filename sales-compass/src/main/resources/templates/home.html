@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ホーム | Sales Compass</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <main class="page-container">
+
+        <!-- ヘッダー -->
+        <header class="app-header">
+
+            <div>
+                <p class="app-name">Sales Compass</p>
+                <h1>ホーム</h1>
+                <p class="home-subtitle">
+                    利用する機能を選択してください
+                </p>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-button">
+                    ログアウト
+                </button>
+            </form>
+
+        </header>
+
+        <!-- ユーザー情報 -->
+        <section class="content-card home-user-card">
+
+            <h2>
+                ようこそ、
+                <span th:text="${loginUser.name}">ユーザー</span>さん
+            </h2>
+
+            <p>
+                所属チーム：
+                <span th:text="${loginUser.team != null ? loginUser.team.name : '未所属'}">
+                    チーム名
+                </span>
+            </p>
+
+        </section>
+
+        <!-- 管理者メニュー -->
+        <section th:if="${loginUser.role == 'MANAGER'}"
+                 class="home-menu-section">
+
+            <h2>管理者メニュー</h2>
+
+            <div class="home-menu-grid">
+
+                <a th:href="@{/monthly-summary}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128202;
+                    </span>
+
+                    <h3>メンバーの月間架電実績</h3>
+
+                    <p>
+                        チームの月間架電実績を確認する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+                <a th:href="@{/manager/monthly-reports}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128203;
+                    </span>
+
+                    <h3>チーム月報一覧</h3>
+
+                    <p>
+                        メンバーの月報を確認する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+                <a th:href="@{/call-records}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128196;
+                    </span>
+
+                    <h3>架電記録一覧</h3>
+
+                    <p>
+                        メンバーの日々の活動を確認する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- 一般社員メニュー -->
+        <section th:if="${loginUser.role == 'USER'}"
+                 class="home-menu-section">
+
+            <h2>メニュー</h2>
+
+            <div class="home-menu-grid">
+
+                <a th:href="@{/call-records/new}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128222;
+                    </span>
+
+                    <h3>架電記録を登録</h3>
+
+                    <p>
+                        日々の営業活動を記録する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+                <a th:href="@{/call-records}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128196;
+                    </span>
+
+                    <h3>架電記録一覧</h3>
+
+                    <p>
+                        過去の記録を確認・編集する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+                <a th:href="@{/monthly-summary}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128202;
+                    </span>
+
+                    <h3>月間架電実績</h3>
+
+                    <p>
+                        自分の月間実績を確認する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+                <a th:href="@{/monthly-reports/edit}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128221;
+                    </span>
+
+                    <h3>月報を作成・編集</h3>
+
+                    <p>
+                        今月の活動を振り返る
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+                <a th:href="@{/monthly-reports}"
+                   class="home-menu-card">
+
+                    <span class="home-menu-icon">
+                        &#128340;
+                    </span>
+
+                    <h3>過去の月報一覧</h3>
+
+                    <p>
+                        これまでの月報を確認する
+                    </p>
+
+                    <span class="home-menu-link">
+                        開く →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

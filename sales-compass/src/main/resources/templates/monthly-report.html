@@ -4,87 +4,241 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>月報作成・編集 | Sales Compass</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-    <h1>月報の作成・編集</h1>
-    
-    <p th:if="${successMessage}"
-   th:text="${successMessage}"
-   style="color: green; font-weight: bold;">
-</p>
+    <!-- 全画面共通ヘッダー -->
+    <div th:replace="~{fragments/header :: commonHeader}"></div>
 
-    <form th:action="@{/monthly-reports/edit}" method="get">
+    <main class="page-container">
 
-        <label for="selectMonth">対象月：</label>
+        <!-- ページタイトル -->
+        <header class="app-header">
+            <div>
+                <h1>月報の作成・編集</h1>
+            </div>
+        </header>
 
-        <input type="month"
-               id="selectMonth"
-               name="month"
-               th:value="${selectedMonth}"
-               required>
+        <!-- 保存完了メッセージ -->
+        <p th:if="${successMessage}"
+           th:text="${successMessage}"
+           class="success-message">
+        </p>
 
-        <button type="submit">月を変更</button>
+        <!-- 対象月の選択 -->
+        <section class="content-card month-selector-card">
 
-    </form>
+            <form th:action="@{/monthly-reports/edit}"
+                  method="get"
+                  class="month-selector-form">
 
-    <hr>
+                <div class="form-group">
+                    <label for="selectMonth">対象月</label>
 
-    <h2 th:text="${selectedMonth} + ' の振り返り'"></h2>
+                    <input type="month"
+                           id="selectMonth"
+                           name="month"
+                           th:value="${selectedMonth}"
+                           required>
+                </div>
 
-    <form th:action="@{/monthly-reports}" method="post">
+                <button type="submit">
+                    月を変更
+                </button>
 
-        <input type="hidden"
-               name="month"
-               th:value="${selectedMonth}">
+            </form>
 
-        <div>
-            <label for="goodPoints">良かったこと</label>
-            <br>
-            <textarea id="goodPoints"
-                      name="goodPoints"
-                      rows="5"
-                      cols="60"
-                      th:text="${report.goodPoints}"></textarea>
-        </div>
+        </section>
 
-        <div>
-            <label for="challenges">課題</label>
-            <br>
-            <textarea id="challenges"
-                      name="challenges"
-                      rows="5"
-                      cols="60"
-                      th:text="${report.challenges}"></textarea>
-        </div>
+        <!-- 架電実績の前月比較 -->
+        <section class="content-card monthly-comparison-card">
 
-        <div>
-            <label for="nextMonthGoals">翌月の行動目標</label>
-            <br>
-            <textarea id="nextMonthGoals"
-                      name="nextMonthGoals"
-                      rows="5"
-                      cols="60"
-                      th:text="${report.nextMonthGoals}"></textarea>
-        </div>
+            <h2>架電実績の前月比較</h2>
 
-        <button type="submit">保存する</button>
+            <p class="form-description">
+                先月との実績の変化を確認して、
+                今月の振り返りに活用しましょう。
+            </p>
 
-    </form>
+            <div class="table-wrapper">
 
-    <p>
-        <a th:href="@{/monthly-summary(month=${selectedMonth})}">
-            月間営業実績に戻る
-        </a>
-    </p>
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>項目</th>
+                            <th>先月</th>
+                            <th>今月</th>
+                            <th>増減</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <!-- 架電数 -->
+                        <tr>
+                            <th scope="row">架電数</th>
+
+                            <td th:text="${comparison.previous().totalCalls()}">
+                                0
+                            </td>
+
+                            <td th:text="${comparison.current().totalCalls()}">
+                                0
+                            </td>
+
+                            <td th:text="${comparison.callsDifference()}"
+                                th:classappend="${comparison.callsDifference() > 0} ? 'positive-value' : (${comparison.callsDifference() < 0} ? 'negative-value' : '')">
+                                0
+                            </td>
+                        </tr>
+
+                        <!-- 社長対話数 -->
+                        <tr>
+                            <th scope="row">社長対話数</th>
+
+                            <td th:text="${comparison.previous().totalTalks()}">
+                                0
+                            </td>
+
+                            <td th:text="${comparison.current().totalTalks()}">
+                                0
+                            </td>
+
+                            <td th:text="${comparison.talksDifference()}"
+                                th:classappend="${comparison.talksDifference() > 0} ? 'positive-value' : (${comparison.talksDifference() < 0} ? 'negative-value' : '')">
+                                0
+                            </td>
+                        </tr>
+
+                        <!-- アポイント数 -->
+                        <tr>
+                            <th scope="row">アポイント数</th>
+
+                            <td th:text="${comparison.previous().totalAppointments()}">
+                                0
+                            </td>
+
+                            <td th:text="${comparison.current().totalAppointments()}">
+                                0
+                            </td>
+
+                            <td th:text="${comparison.appointmentsDifference()}"
+                                th:classappend="${comparison.appointmentsDifference() > 0} ? 'positive-value' : (${comparison.appointmentsDifference() < 0} ? 'negative-value' : '')">
+                                0
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- 月報入力 -->
+        <section class="content-card monthly-report-card">
+
+            <h2 th:text="${selectedMonth} + ' の振り返り'">
+                月報の振り返り
+            </h2>
+
+            <p class="form-description">
+                今月の活動を振り返り、
+                翌月に向けた行動を整理しましょう。
+            </p>
+
+            <form th:action="@{/monthly-reports}"
+                  method="post"
+                  class="monthly-report-form">
+
+                <input type="hidden"
+                       name="month"
+                       th:value="${selectedMonth}">
+
+                <!-- 良かったこと -->
+                <div class="form-group">
+
+                    <label for="goodPoints">
+                        良かったこと
+                    </label>
+
+                    <p class="field-description">
+                        今月うまくいったことや、
+                        工夫したことを振り返りましょう。
+                    </p>
+
+                    <textarea id="goodPoints"
+                              name="goodPoints"
+                              rows="5"
+                              th:text="${report.goodPoints}"
+                              placeholder="例：架電先を事前に調べることで、社長との対話が増えた。"></textarea>
+
+                </div>
+
+                <!-- 課題 -->
+                <div class="form-group">
+
+                    <label for="challenges">
+                        課題
+                    </label>
+
+                    <p class="field-description">
+                        改善したいことや、
+                        目標に届かなかった原因を整理しましょう。
+                    </p>
+
+                    <textarea id="challenges"
+                              name="challenges"
+                              rows="5"
+                              th:text="${report.challenges}"
+                              placeholder="例：午後の架電件数が少なく、行動量にばらつきがあった。"></textarea>
+
+                </div>
+
+                <!-- 翌月の行動目標 -->
+                <div class="form-group">
+
+                    <label for="nextMonthGoals">
+                        翌月の行動目標
+                    </label>
+
+                    <p class="field-description">
+                        来月はどのような行動を意識するか、
+                        具体的に書いてみましょう。
+                    </p>
+
+                    <textarea id="nextMonthGoals"
+                              name="nextMonthGoals"
+                              rows="5"
+                              th:text="${report.nextMonthGoals}"
+                              placeholder="例：毎朝10分間、架電先の優先順位を整理してから活動を始める。"></textarea>
+
+                </div>
+
+                <!-- 保存ボタン -->
+                <div class="form-actions">
+
+                    <button type="submit">
+                        保存する
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+    </main>
 
 </body>
-
-<p>
-    <a th:href="@{/monthly-reports}">
-        過去の月報一覧を見る
-    </a>
-</p>
 </html>

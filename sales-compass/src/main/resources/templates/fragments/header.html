@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="ja"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+
+    <!-- 全画面共通ヘッダー -->
+    <header th:fragment="commonHeader"
+            class="global-header">
+
+        <div class="global-header-inner">
+
+            <!-- アプリ名 -->
+            <a th:href="@{/home}"
+               class="global-brand">
+
+                <span class="global-brand-icon">◈</span>
+                <span>Sales Compass</span>
+
+            </a>
+
+            <!-- 右側のナビゲーション -->
+            <nav class="global-header-actions"
+                 aria-label="共通メニュー">
+
+                <!-- ホーム -->
+                <a th:href="@{/home}"
+                   class="global-home-link">
+
+                    <span aria-hidden="true">⌂</span>
+                    <span>ホーム</span>
+
+                </a>
+
+                <!-- 開閉式メニュー -->
+                <details class="global-menu">
+
+                    <summary class="global-menu-button">
+                        <span aria-hidden="true">☰</span>
+                        <span>メニュー</span>
+                    </summary>
+
+                    <div class="global-menu-dropdown">
+
+                        <!-- 一般社員用メニュー -->
+                        <div sec:authorize="hasRole('USER')"
+                             class="global-menu-section">
+
+                            <p class="global-menu-heading">
+                                メニュー
+                            </p>
+
+                            <a th:href="@{/call-records/new}"
+                               class="global-menu-item">
+                                架電記録を登録
+                            </a>
+
+                            <a th:href="@{/call-records}"
+                               class="global-menu-item">
+                                架電記録一覧
+                            </a>
+
+                            <a th:href="@{/monthly-summary}"
+                               class="global-menu-item">
+                                月間架電実績
+                            </a>
+
+                            <a th:href="@{/monthly-reports/edit}"
+                               class="global-menu-item">
+                                月報を作成・編集
+                            </a>
+
+                            <a th:href="@{/monthly-reports}"
+                               class="global-menu-item">
+                                過去の月報一覧
+                            </a>
+
+                        </div>
+
+                        <!-- 管理者用メニュー -->
+                        <div sec:authorize="hasRole('MANAGER')"
+                             class="global-menu-section">
+
+                            <p class="global-menu-heading">
+                                管理者メニュー
+                            </p>
+
+                            <a th:href="@{/monthly-summary}"
+                               class="global-menu-item">
+                                メンバーの月間架電実績
+                            </a>
+
+                            <a th:href="@{/manager/monthly-reports}"
+                               class="global-menu-item">
+                                チーム月報一覧
+                            </a>
+
+                            <a th:href="@{/call-records}"
+                               class="global-menu-item">
+                                架電記録一覧
+                            </a>
+
+                        </div>
+
+                        <!-- ログアウト -->
+                        <div class="global-menu-footer">
+
+                            <form th:action="@{/logout}"
+                                  method="post"
+                                  class="global-logout-form">
+
+                                <button type="submit"
+                                        class="global-menu-logout">
+                                    ログアウト
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </details>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+</body>
+</html>

@@ -1,36 +1,110 @@
 
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>架電記録の編集 | Sales Compass</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
-    <h1>架電記録の編集</h1>
 
-    <form th:action="@{/call-records/{id}(id=${callRecord.id})}"
-          method="post"
-          th:object="${callRecord}">
+    <!-- 全画面共通ヘッダー -->
+    <div th:replace="~{fragments/header :: commonHeader}"></div>
 
-        <label for="activityDate">活動日</label>
-        <input type="date" id="activityDate"
-               th:field="*{activityDate}" required>
+    <main class="page-container">
 
-        <label for="callCount">架電件数</label>
-        <input type="number" id="callCount"
-               th:field="*{callCount}" min="0" required>
+        <!-- ページタイトル -->
+        <header class="app-header">
+            <div>
+                <h1>架電記録の編集</h1>
+            </div>
+        </header>
 
-        <label for="presidentTalkCount">社長対話件数</label>
-        <input type="number" id="presidentTalkCount"
-               th:field="*{presidentTalkCount}" min="0" required>
+        <!-- 編集フォーム -->
+        <section class="content-card record-form-card">
 
-        <label for="appointmentCount">アポイント件数</label>
-        <input type="number" id="appointmentCount"
-               th:field="*{appointmentCount}" min="0" required>
+            <p class="form-description">
+                登録済みの営業実績を編集できます。
+            </p>
 
-        <button type="submit">更新する</button>
-    </form>
+            <form th:action="@{/call-records/{id}(id=${callRecord.id})}"
+                  method="post"
+                  th:object="${callRecord}"
+                  class="record-form">
 
-    <a th:href="@{/call-records}">一覧に戻る</a>
+                <!-- 活動日 -->
+                <div class="form-group">
+                    <label for="activityDate">活動日</label>
+
+                    <input type="date"
+                           id="activityDate"
+                           th:field="*{activityDate}"
+                           required>
+                </div>
+
+                <!-- 架電件数 -->
+                <div class="form-group">
+                    <label for="callCount">架電件数</label>
+
+                    <input type="number"
+                           id="callCount"
+                           th:field="*{callCount}"
+                           min="0"
+                           step="1"
+                           inputmode="numeric"
+                           required>
+                </div>
+
+                <!-- 社長対話件数 -->
+                <div class="form-group">
+                    <label for="presidentTalkCount">
+                        社長対話件数
+                    </label>
+
+                    <input type="number"
+                           id="presidentTalkCount"
+                           th:field="*{presidentTalkCount}"
+                           min="0"
+                           step="1"
+                           inputmode="numeric"
+                           required>
+                </div>
+
+                <!-- アポイント件数 -->
+                <div class="form-group">
+                    <label for="appointmentCount">
+                        アポイント件数
+                    </label>
+
+                    <input type="number"
+                           id="appointmentCount"
+                           th:field="*{appointmentCount}"
+                           min="0"
+                           step="1"
+                           inputmode="numeric"
+                           required>
+                </div>
+
+                <!-- 更新ボタン -->
+                <div class="form-actions">
+
+                    <button type="submit">
+                        更新する
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
 </body>
 </html>

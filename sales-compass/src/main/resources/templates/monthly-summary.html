@@ -4,185 +4,218 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>月間営業実績 | Sales Compass</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>月間架電実績 | Sales Compass</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-    <h1>月間営業実績</h1>
+    <!-- 全画面共通ヘッダー -->
+    <div th:replace="~{fragments/header :: commonHeader}"></div>
 
-    <!-- 対象月を選択 -->
-    <form th:action="@{/monthly-summary}" method="get">
+    <main class="page-container">
 
-        <label for="month">対象月：</label>
+        <header class="app-header">
+            <div>
+                <h1>月間架電実績</h1>
+            </div>
+        </header>
 
-        <input type="month"
-               id="month"
-               name="month"
-               th:value="${selectedMonth}"
-               required>
+        <!-- 対象月の選択 -->
+        <section class="content-card month-selector-card">
 
-        <button type="submit">表示</button>
+            <form th:action="@{/monthly-summary}"
+                  method="get"
+                  class="month-selector-form">
 
-    </form>
+                <div class="form-group">
+                    <label for="month">対象月</label>
 
-    <h2 th:text="${summary.month} + ' の営業実績'"></h2>
+                    <input type="month"
+                           id="month"
+                           name="month"
+                           th:value="${selectedMonth}"
+                           required>
+                </div>
 
-    <!-- 管理者向け：担当者別の集計 -->
-    <div th:if="${summary.manager}">
+                <button type="submit">
+                    表示する
+                </button>
 
-        <h3 th:text="${summary.teamName} + ' の月間実績'"></h3>
+            </form>
 
-        <table border="1">
+        </section>
 
-            <thead>
-                <tr>
-                    <th>担当者</th>
-                    <th>架電数</th>
-                    <th>社長対話数</th>
-                    <th>アポイント数</th>
-                </tr>
-            </thead>
+        <!-- 月間実績 -->
+        <section class="monthly-section">
 
-            <tbody>
+            <h2 th:text="${summary.month} + ' の架電実績'">
+                月間架電実績
+            </h2>
 
-                <tr th:each="member : ${summary.members}">
+            <div class="summary-grid">
 
-                    <td th:text="${member.userName}"></td>
-                    <td th:text="${member.totalCalls}"></td>
-                    <td th:text="${member.totalTalks}"></td>
-                    <td th:text="${member.totalAppointments}"></td>
+                <div class="summary-card">
+                    <p>架電数</p>
 
-                </tr>
+                    <div class="summary-value">
+                        <strong th:text="${summary.totalCalls}">0</strong>
+                        <span>件</span>
+                    </div>
+                </div>
 
-                <tr>
-                    <th>チーム合計</th>
-                    <th th:text="${summary.totalCalls}">0</th>
-                    <th th:text="${summary.totalTalks}">0</th>
-                    <th th:text="${summary.totalAppointments}">0</th>
-                </tr>
+                <div class="summary-card">
+                    <p>社長対話数</p>
 
-            </tbody>
+                    <div class="summary-value">
+                        <strong th:text="${summary.totalTalks}">0</strong>
+                        <span>件</span>
+                    </div>
+                </div>
 
-        </table>
+                <div class="summary-card">
+                    <p>アポイント数</p>
 
-        <p th:if="${#lists.isEmpty(summary.members)}">
-            この月の営業実績はありません。
-        </p>
+                    <div class="summary-value">
+                        <strong th:text="${summary.totalAppointments}">0</strong>
+                        <span>件</span>
+                    </div>
+                </div>
 
-    </div>
+            </div>
 
-    <!-- 一般社員向け：自分の月間実績 -->
-    <div th:unless="${summary.manager}">
+        </section>
 
-        <h3>自分の月間実績</h3>
+        <!-- 管理者向け：担当者別集計 -->
+        <section th:if="${summary.manager}"
+                 class="content-card monthly-section">
 
-        <table border="1">
+            <h2 th:text="${summary.teamName} + ' の月間実績'">
+                チームの月間実績
+            </h2>
 
-            <thead>
-                <tr>
-                    <th>項目</th>
-                    <th>月間合計</th>
-                </tr>
-            </thead>
+            <div class="table-wrapper">
 
-            <tbody>
+                <table>
 
-                <tr>
-                    <td>架電数</td>
-                    <td th:text="${summary.totalCalls}">0</td>
-                </tr>
+                    <thead>
+                        <tr>
+                            <th>担当者</th>
+                            <th>架電数</th>
+                            <th>社長対話数</th>
+                            <th>アポイント数</th>
+                        </tr>
+                    </thead>
 
-                <tr>
-                    <td>社長対話数</td>
-                    <td th:text="${summary.totalTalks}">0</td>
-                </tr>
+                    <tbody>
 
-                <tr>
-                    <td>アポイント数</td>
-                    <td th:text="${summary.totalAppointments}">0</td>
-                </tr>
+                        <tr th:each="member : ${summary.members}">
 
-            </tbody>
+                            <td th:text="${member.userName}"></td>
+                            <td th:text="${member.totalCalls}"></td>
+                            <td th:text="${member.totalTalks}"></td>
+                            <td th:text="${member.totalAppointments}"></td>
 
-        </table>
+                        </tr>
 
-    </div>
+                        <tr class="total-row">
+                            <th>チーム合計</th>
+                            <th th:text="${summary.totalCalls}">0</th>
+                            <th th:text="${summary.totalTalks}">0</th>
+                            <th th:text="${summary.totalAppointments}">0</th>
+                        </tr>
 
-    <!-- F07：前月比較 -->
-    <h3>前月との比較</h3>
+                    </tbody>
 
-    <p>
-        比較対象：
-        <span th:text="${comparison.previous.month}"></span>
-        →
-        <span th:text="${comparison.current.month}"></span>
-    </p>
+                </table>
 
-    <table border="1">
+            </div>
 
-        <thead>
-            <tr>
-                <th>項目</th>
-                <th>前月</th>
-                <th>当月</th>
-                <th>増減</th>
-            </tr>
-        </thead>
+            <p th:if="${#lists.isEmpty(summary.members)}"
+               class="empty-message">
+                この月の架電実績はありません。
+            </p>
 
-        <tbody>
+        </section>
 
-            <tr>
-                <td>架電数</td>
+        <!-- 前月比較 -->
+        <section class="content-card monthly-section">
 
-                <td th:text="${comparison.previous.totalCalls}">0</td>
+            <h2>前月との比較</h2>
 
-                <td th:text="${comparison.current.totalCalls}">0</td>
+            <p class="comparison-period">
+                比較対象：
+                <span th:text="${comparison.previous.month}"></span>
+                →
+                <span th:text="${comparison.current.month}"></span>
+            </p>
 
-                <td th:text="${comparison.callsDifference > 0 ? '+' + comparison.callsDifference : comparison.callsDifference}">
-                    0
-                </td>
-            </tr>
+            <div class="table-wrapper">
 
-            <tr>
-                <td>社長対話数</td>
+                <table>
 
-                <td th:text="${comparison.previous.totalTalks}">0</td>
+                    <thead>
+                        <tr>
+                            <th>項目</th>
+                            <th>前月</th>
+                            <th>当月</th>
+                            <th>増減</th>
+                        </tr>
+                    </thead>
 
-                <td th:text="${comparison.current.totalTalks}">0</td>
+                    <tbody>
 
-                <td th:text="${comparison.talksDifference > 0 ? '+' + comparison.talksDifference : comparison.talksDifference}">
-                    0
-                </td>
-            </tr>
+                        <tr>
+                            <td>架電数</td>
+                            <td th:text="${comparison.previous.totalCalls}">0</td>
+                            <td th:text="${comparison.current.totalCalls}">0</td>
 
-            <tr>
-                <td>アポイント数</td>
+                            <td th:text="${comparison.callsDifference > 0 ? '+' + comparison.callsDifference : comparison.callsDifference}"
+                                th:classappend="${comparison.callsDifference > 0 ? 'difference-positive' : (comparison.callsDifference < 0 ? 'difference-negative' : '')}">
+                                0
+                            </td>
+                        </tr>
 
-                <td th:text="${comparison.previous.totalAppointments}">0</td>
+                        <tr>
+                            <td>社長対話数</td>
+                            <td th:text="${comparison.previous.totalTalks}">0</td>
+                            <td th:text="${comparison.current.totalTalks}">0</td>
 
-                <td th:text="${comparison.current.totalAppointments}">0</td>
+                            <td th:text="${comparison.talksDifference > 0 ? '+' + comparison.talksDifference : comparison.talksDifference}"
+                                th:classappend="${comparison.talksDifference > 0 ? 'difference-positive' : (comparison.talksDifference < 0 ? 'difference-negative' : '')}">
+                                0
+                            </td>
+                        </tr>
 
-                <td th:text="${comparison.appointmentsDifference > 0 ? '+' + comparison.appointmentsDifference : comparison.appointmentsDifference}">
-                    0
-                </td>
-            </tr>
+                        <tr>
+                            <td>アポイント数</td>
+                            <td th:text="${comparison.previous.totalAppointments}">0</td>
+                            <td th:text="${comparison.current.totalAppointments}">0</td>
 
-        </tbody>
+                            <td th:text="${comparison.appointmentsDifference > 0 ? '+' + comparison.appointmentsDifference : comparison.appointmentsDifference}"
+                                th:classappend="${comparison.appointmentsDifference > 0 ? 'difference-positive' : (comparison.appointmentsDifference < 0 ? 'difference-negative' : '')}">
+                                0
+                            </td>
+                        </tr>
 
-    </table>
+                    </tbody>
 
-    <p>
-        <a th:href="@{/call-records}">
-            営業実績一覧に戻る
-        </a>
-    </p>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- 管理者向けの画面移動 -->
+        <nav th:if="${summary.manager}"
+             class="action-links monthly-navigation">
+
+           
+
+        </nav>
+
+    </main>
 
 </body>
-
-<div th:if="${summary.manager}">
-    <a th:href="@{/manager/monthly-reports(month=${selectedMonth})}">
-        チームの月報を確認する
-    </a>
-</div>
 </html>

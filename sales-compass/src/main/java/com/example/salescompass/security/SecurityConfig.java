@@ -17,7 +17,6 @@ public class SecurityConfig {
 
         http
             .authorizeHttpRequests(auth -> auth
-
                 .requestMatchers(
                     "/login",
                     "/css/**",
@@ -41,7 +40,10 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")
-                .defaultSuccessUrl("/call-records", true)
+
+                // ログイン後は新しいホームへ移動
+                .defaultSuccessUrl("/home", true)
+
                 .permitAll()
             )
 

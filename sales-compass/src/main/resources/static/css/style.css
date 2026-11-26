@@ -1,0 +1,2002 @@
+
+/* ========================================
+   Sales Compass - 共通デザイン
+======================================== */
+
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --background: #f4f7fb;
+    --surface: #ffffff;
+    --text: #17263f;
+    --text-muted: #64748b;
+    --border: #dbe3ee;
+    --success: #15803d;
+    --danger: #dc2626;
+}
+
+/* 全体 */
+* {
+    box-sizing: border-box;
+}
+
+
+/* ========================================
+   画面全体の基本レイアウト
+======================================== */
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN",
+                 "Yu Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* ヘッダーは画面の横幅いっぱいに表示 */
+.global-header {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+/* 本文だけに余白を付ける */
+.page-container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+    .page-container {
+        padding: 20px 16px;
+    }
+}
+
+/* 見出し */
+h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+h2 {
+    font-size: 22px;
+    margin-top: 32px;
+    margin-bottom: 16px;
+}
+
+h3 {
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+/* 文章 */
+p {
+    margin: 10px 0;
+}
+
+/* リンク */
+a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* ボタン */
+button,
+input[type="submit"],
+input[type="button"] {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover {
+    background-color: var(--primary-hover);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 入力欄 */
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="month"],
+select,
+textarea {
+    width: 100%;
+    max-width: 480px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+/* フォーム */
+form {
+    margin: 16px 0;
+}
+
+label {
+    font-weight: 600;
+}
+
+/* 表 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 16px 0 24px;
+    box-shadow: 0 2px 10px rgba(23, 38, 63, 0.05);
+}
+
+th,
+td {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    background-color: #eaf1ff;
+    color: var(--text);
+    font-weight: 700;
+}
+
+tr:nth-child(even) {
+    background-color: #f8faff;
+}
+
+/* 区切り線 */
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+}
+
+/* メッセージ */
+.error-message {
+    color: var(--danger);
+    background-color: #fef2f2;
+    padding: 12px 16px;
+    border-radius: 8px;
+}
+
+.success-message {
+    color: var(--success);
+    background-color: #f0fdf4;
+    padding: 12px 16px;
+    border-radius: 8px;
+}
+
+/* ========================================
+   スマートフォン対応
+======================================== */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 20px 16px;
+        font-size: 14px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    h3 {
+        font-size: 17px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="month"],
+    select,
+    textarea {
+        max-width: 100%;
+    }
+
+    th,
+    td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    button,
+    input[type="submit"],
+    input[type="button"] {
+        min-height: 44px;
+    }
+}
+
+
+/* ========================================
+   営業実績一覧画面
+======================================== */
+
+.page-container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* ヘッダー */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.app-header form {
+    margin: 0;
+}
+
+.app-name {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.app-header h1 {
+    margin-bottom: 0;
+}
+
+.logout-button {
+    background-color: #ffffff;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.logout-button:hover {
+    background-color: #f1f5f9;
+}
+
+/* ユーザー情報 */
+.user-card {
+    background-color: var(--surface);
+    padding: 20px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.user-card p {
+    margin: 6px 0;
+}
+
+/* ナビゲーション */
+.action-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.primary-button,
+.secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.primary-button {
+    background-color: var(--primary);
+    color: white;
+}
+
+.primary-button:hover {
+    background-color: var(--primary-hover);
+    color: white;
+    text-decoration: none;
+}
+
+.secondary-button {
+    background-color: white;
+    color: var(--primary);
+    border: 1px solid var(--border);
+}
+
+.secondary-button:hover {
+    background-color: #eff6ff;
+    text-decoration: none;
+}
+
+/* 実績表示エリア */
+.content-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.content-card h2 {
+    margin-top: 0;
+}
+
+/* 絞り込み */
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.filter-form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-form select {
+    min-width: 160px;
+}
+
+/* 表の横スクロール */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table-wrapper table {
+    min-width: 650px;
+    margin-bottom: 0;
+}
+
+.empty-message {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 32px 16px;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+
+    .app-header {
+        align-items: flex-start;
+    }
+
+    .app-header h1 {
+        font-size: 22px;
+    }
+
+    .user-card {
+        padding: 16px;
+    }
+
+    .action-links {
+        flex-direction: column;
+    }
+
+    .primary-button,
+    .secondary-button {
+        width: 100%;
+    }
+
+    .content-card {
+        padding: 16px;
+    }
+
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-form > div,
+    .filter-form select {
+        width: 100%;
+    }
+}
+
+
+/* ========================================
+   架電記録の登録画面
+======================================== */
+
+.record-form-card {
+    max-width: 620px;
+}
+
+.form-description {
+    color: var(--text-muted);
+    margin-top: 0;
+    margin-bottom: 24px;
+}
+
+.record-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 入力項目 */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    max-width: 100%;
+    min-height: 46px;
+    font-size: 16px;
+}
+
+
+/* ========================================
+   月間営業実績画面
+======================================== */
+
+/* 対象月の選択 */
+.month-selector-card {
+    margin-bottom: 28px;
+}
+
+.month-selector-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0;
+}
+
+.month-selector-form .form-group {
+    width: 220px;
+}
+
+.month-selector-form button {
+    min-height: 46px;
+}
+
+/* 月間実績 */
+.monthly-section {
+    margin-bottom: 28px;
+}
+
+.monthly-section > h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* 数値カード */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.summary-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(23, 38, 63, 0.04);
+}
+
+.summary-card p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+.summary-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.summary-value strong {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.summary-value span {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* チーム合計 */
+.total-row th {
+    background-color: #dbeafe;
+    font-weight: 700;
+}
+
+/* 前月比較 */
+.comparison-period {
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.difference-positive {
+    color: var(--success);
+    font-weight: 700;
+}
+
+.difference-negative {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+/* 戻る・移動ボタン */
+.monthly-navigation {
+    margin-top: 8px;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+
+    .month-selector-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .month-selector-form .form-group,
+    .month-selector-form button {
+        width: 100%;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .summary-card {
+        padding: 18px;
+    }
+
+    .summary-value strong {
+        font-size: 28px;
+    }
+}
+
+
+/* 操作ボタン */
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.form-actions button {
+    min-height: 44px;
+    padding: 10px 28px;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+
+    .record-form-card {
+        max-width: 100%;
+    }
+
+    .record-form {
+        gap: 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-actions button,
+    .form-actions .secondary-button {
+        width: 100%;
+    }
+}
+
+
+/* ========================================
+   月報の作成・編集画面
+======================================== */
+
+/* 月報全体 */
+.monthly-report-card {
+    margin-bottom: 24px;
+}
+
+.monthly-report-card h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+/* 月報入力フォーム */
+.monthly-report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 28px;
+}
+
+/* 各入力項目 */
+.monthly-report-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.monthly-report-form label {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* 入力欄の補足説明 */
+.field-description {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 4px;
+}
+
+/* 文章入力欄 */
+.monthly-report-form textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 140px;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.7;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.monthly-report-form textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.monthly-report-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* 保存完了メッセージ */
+.success-message {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    background-color: #f0fdf4;
+    color: #166534;
+    font-weight: 600;
+}
+
+/* 画面下部のリンク */
+.monthly-report-navigation {
+    margin-top: 24px;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+
+    .monthly-report-form {
+        gap: 24px;
+    }
+
+    .monthly-report-form textarea {
+        min-height: 120px;
+        font-size: 16px;
+    }
+
+    .monthly-report-navigation {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+/* ========================================
+   月報履歴一覧画面
+======================================== */
+
+/* 月報一覧の上部 */
+.report-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.report-list-header h2 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.report-list-header .form-description {
+    margin-bottom: 0;
+}
+
+/* 月報一覧 */
+.report-list-section {
+    margin-bottom: 24px;
+}
+
+.report-list-section h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* 月報テーブル */
+.report-history-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.report-history-table th,
+.report-history-table td {
+    padding: 16px;
+    vertical-align: top;
+}
+
+/* 対象月 */
+.report-month {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 月報の文章 */
+.report-text {
+    min-width: 180px;
+    max-width: 300px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+/* 編集ボタン */
+.report-action {
+    white-space: nowrap;
+}
+
+.report-action .secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+/* 月報がない場合 */
+.empty-report-card {
+    text-align: center;
+    padding: 48px 24px;
+    margin-bottom: 24px;
+}
+
+.empty-report-card h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.empty-report-card p {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+/* ホームへ戻る */
+.report-list-navigation {
+    margin-top: 24px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .report-list-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .report-list-header .primary-button {
+        text-align: center;
+    }
+
+    .report-history-table th,
+    .report-history-table td {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .empty-report-card {
+        padding: 32px 18px;
+    }
+}
+
+
+/* ========================================
+   ログイン画面
+======================================== */
+
+/* ログイン画面全体 */
+body.login-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 24px;
+    background-color: #f4f7fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* 中央のコンテンツ */
+.login-page .login-container {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+/* アプリ名 */
+.login-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.login-header h1 {
+    color: #2563eb;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.login-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* ログインカード */
+.login-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 36px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+.login-card h2 {
+    margin: 0 0 10px;
+    color: #1e293b;
+    font-size: 24px;
+}
+
+.login-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 28px;
+}
+
+/* 入力フォーム */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.login-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.login-form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.login-form input {
+    width: 100%;
+    max-width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.login-form input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* ログインボタン */
+.login-button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background-color: #1d4ed8;
+}
+
+/* エラーメッセージ */
+.login-error {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* フッター */
+.login-footer {
+    text-align: center;
+    margin-top: 28px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    body.login-page {
+        padding: 16px;
+    }
+
+    .login-card {
+        padding: 26px 20px;
+    }
+
+    .login-header h1 {
+        font-size: 28px;
+    }
+
+    .login-card h2 {
+        font-size: 22px;
+    }
+}
+
+
+/* ========================================
+   ログイン画面の中央配置
+======================================== */
+
+html {
+    min-height: 100%;
+}
+
+body.login-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.login-page .login-container {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    flex: 0 0 auto;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+    body.login-page {
+        padding: 16px;
+    }
+}
+
+
+/* ========================================
+   管理者向け チーム月報一覧画面
+======================================== */
+
+/* チーム情報 */
+.team-info-card {
+    margin-bottom: 24px;
+}
+
+.team-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.team-info-card h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 24px;
+}
+
+/* チーム月報一覧 */
+.manager-report-section {
+    margin-bottom: 24px;
+}
+
+.manager-report-section h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+/* テーブル */
+.manager-report-table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+}
+
+.manager-report-table th,
+.manager-report-table td {
+    padding: 16px;
+    vertical-align: top;
+}
+
+/* 社員名 */
+.member-name {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 月報の文章 */
+.manager-report-text {
+    min-width: 180px;
+    max-width: 300px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+/* 月報提出状況 */
+.report-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* 提出済み */
+.status-submitted {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* 未提出 */
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* 戻るリンク */
+.manager-report-navigation {
+    margin-top: 24px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .team-info-card h2 {
+        font-size: 20px;
+    }
+
+    .manager-report-table th,
+    .manager-report-table td {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .manager-report-navigation {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+/* ========================================
+   管理者向け チーム月報一覧（カード形式）
+======================================== */
+
+/* チーム情報 */
+.team-info-card {
+    margin-bottom: 24px;
+}
+
+.team-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.team-info-card h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 24px;
+}
+
+/* 社員別カード一覧 */
+.manager-member-list {
+    margin-bottom: 24px;
+}
+
+.manager-member-list > h2 {
+    margin-bottom: 20px;
+}
+
+/* 社員1人分のカード */
+.member-report-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+/* 社員名と提出状況 */
+.member-report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.member-report-header h3 {
+    margin: 0;
+    font-size: 20px;
+    color: #1e293b;
+}
+
+/* 提出状況 */
+.report-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-submitted {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* 営業実績3項目 */
+.member-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.member-stat {
+    background-color: #eff6ff;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.member-stat p {
+    margin: 0 0 8px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.member-stat div {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+}
+
+.member-stat strong {
+    color: #1e40af;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.member-stat span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* 月報の振り返り */
+.member-reflection {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 24px;
+}
+
+.reflection-item {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.reflection-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+.reflection-item h4 {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.reflection-item p {
+    color: #334155;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 未提出メッセージ */
+.member-report-pending {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+}
+
+.member-report-pending p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* 戻るリンク */
+.manager-report-navigation {
+    margin-top: 24px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .member-report-card {
+        padding: 20px 16px;
+    }
+
+    .member-report-header h3 {
+        font-size: 18px;
+    }
+
+    .member-stats {
+        gap: 8px;
+    }
+
+    .member-stat {
+        padding: 12px 8px;
+    }
+
+    .member-stat p {
+        font-size: 11px;
+    }
+
+    .member-stat strong {
+        font-size: 22px;
+    }
+
+    .reflection-item p {
+        font-size: 14px;
+    }
+}
+
+/* 幅が非常に狭いスマートフォン */
+@media (max-width: 360px) {
+
+    .member-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ========================================
+   ホーム画面
+======================================== */
+
+/* ヘッダーの説明文 */
+.home-subtitle {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* ログインユーザー情報 */
+.home-user-card {
+    margin-bottom: 32px;
+}
+
+.home-user-card h2 {
+    font-size: 20px;
+    color: #1e293b;
+    margin: 0 0 12px;
+}
+
+.home-user-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* メニュー全体 */
+.home-menu-section {
+    margin-bottom: 40px;
+}
+
+.home-menu-section > h2 {
+    color: #1e293b;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+/* メニューの並び */
+.home-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* メニューカード */
+.home-menu-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px;
+
+    text-decoration: none;
+    color: #1e293b;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* マウスを乗せたとき */
+.home-menu-card:hover {
+    transform: translateY(-3px);
+    border-color: #93c5fd;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.10);
+}
+
+/* キーボード操作時 */
+.home-menu-card:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* アイコン */
+.home-menu-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 56px;
+    height: 56px;
+
+    background-color: #eff6ff;
+    border-radius: 12px;
+    font-size: 28px;
+}
+
+/* メニュー名 */
+.home-menu-card h3 {
+    color: #1e293b;
+    font-size: 18px;
+    margin: 0;
+}
+
+/* 説明 */
+.home-menu-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* 開くリンク */
+.home-menu-link {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .home-menu-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .home-menu-card {
+        padding: 20px;
+    }
+
+    .home-menu-card h3 {
+        font-size: 16px;
+    }
+
+    .home-menu-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+    }
+
+    .home-user-card h2 {
+        font-size: 18px;
+    }
+}
+
+
+/* ========================================
+   全画面共通ヘッダー
+======================================== */
+
+.global-header {
+    width: 100%;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.global-header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+/* アプリ名 */
+.global-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #1e293b;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.global-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-radius: 8px;
+
+    font-size: 22px;
+}
+
+/* ホームリンク */
+.global-home-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 16px;
+
+    color: #2563eb;
+    background-color: #eff6ff;
+
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: background-color 0.2s ease;
+}
+
+.global-home-link:hover {
+    background-color: #dbeafe;
+}
+
+.global-brand:focus-visible,
+.global-home-link:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* スマートフォン */
+@media (max-width: 768px) {
+
+    .global-header-inner {
+        padding: 12px 16px;
+    }
+
+    .global-brand {
+        font-size: 15px;
+    }
+
+    .global-home-link {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .global-brand-icon {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+
+/* ========================================
+   共通ヘッダー：右側のメニュー
+======================================== */
+
+.global-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.global-logout-form {
+    margin: 0;
+}
+
+.global-logout-button {
+    padding: 10px 16px;
+    background-color: #ffffff;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.global-logout-button:hover {
+    background-color: #f1f5f9;
+}
+
+.global-logout-button:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .global-header-actions {
+        gap: 8px;
+    }
+
+    .global-logout-button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+}
+
+
+/* 月報：営業実績の前月比較 */
+
+.monthly-comparison-card {
+    margin-bottom: 24px;
+}
+
+.monthly-comparison-card .data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.monthly-comparison-card .data-table th,
+.monthly-comparison-card .data-table td {
+    padding: 14px 12px;
+    text-align: right;
+}
+
+.monthly-comparison-card .data-table th:first-child {
+    text-align: left;
+}
+
+.positive-value {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.negative-value {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+
+
+/* メニュー全体 */
+.global-menu {
+    position: relative;
+}
+
+/* メニューボタン */
+.global-menu-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.global-menu-button::-webkit-details-marker {
+    display: none;
+}
+
+.global-menu-button:hover {
+    background-color: #dbeafe;
+}
+
+/* メニューを開いた状態 */
+.global-menu[open] .global-menu-button {
+    background-color: #dbeafe;
+}
+
+/* メニュー一覧 */
+.global-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 270px;
+    padding: 8px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    z-index: 1000;
+}
+
+/* メニュー見出し */
+.global-menu-heading {
+    margin: 0;
+    padding: 10px 12px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* 各メニュー項目 */
+.global-menu-item {
+    display: block;
+    padding: 12px;
+    color: #334155;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.global-menu-item:hover {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+/* ログアウト部分 */
+.global-menu-footer {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.global-logout-form {
+    margin: 0;
+}
+
+.global-menu-logout {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background-color: transparent;
+    color: #64748b;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.global-menu-logout:hover {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+/* キーボード操作時 */
+.global-menu-button:focus-visible,
+.global-menu-item:focus-visible,
+.global-menu-logout:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .global-header-actions {
+        gap: 8px;
+    }
+
+    .global-menu-button {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    .global-menu-dropdown {
+        width: min(270px, calc(100vw - 32px));
+    }
+
+}
+
+
+
+/* ========================================
+   架電記録の登録画面
+======================================== */
+
+/* フォームを中央に配置 */
+.call-record-form-page {
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+/* 入力カード */
+.call-record-form-page .content-card {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 入力欄 */
+.call-record-form-page input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 登録ボタン */
+.call-record-form-page .form-actions button {
+    width: 100%;
+    min-height: 46px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+
+    .call-record-form-page {
+        max-width: 100%;
+    }
+
+}
+
+
+/* ========================================
+   入力フォーム・ボタンのデザイン統一
+======================================== */
+
+/* 入力欄 */
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="month"],
+select {
+    min-height: 46px;
+    border-radius: 8px;
+    border-color: var(--border);
+}
+
+/* 入力項目のラベル */
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* 共通ボタン */
+button,
+input[type="submit"],
+input[type="button"],
+.primary-button,
+.secondary-button {
+    min-height: 46px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* 登録・保存ボタン */
+.primary-button {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+/* 戻る・移動ボタン */
+.secondary-button {
+    background-color: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--border);
+}
+
+/* 入力欄を選択したとき */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   カード・表のデザイン統一
+======================================== */
+
+/* 共通カード */
+.content-card,
+.summary-card,
+.user-card,
+.member-report-card,
+.home-menu-card,
+.login-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(23, 38, 63, 0.04);
+}
+
+/* 表の基本デザイン */
+table {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    border-collapse: collapse;
+}
+
+/* 表の見出し */
+th {
+    background-color: #eff6ff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* 表のデータ */
+td {
+    color: var(--text);
+    font-size: 14px;
+}
+
+/* 偶数行の背景 */
+tbody tr:nth-child(even) {
+    background-color: #f8faff;
+}
+
+/* 行にマウスを乗せたとき */
+tbody tr:hover {
+    background-color: #f1f5ff;
+}
+
+/* 営業実績の数値 */
+.summary-value strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
+/* カード内の説明文 */
+.summary-card p,
+.home-menu-card p {
+    color: var(--text-muted);
+}

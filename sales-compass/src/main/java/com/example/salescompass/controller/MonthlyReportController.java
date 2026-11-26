@@ -12,15 +12,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.salescompass.service.MonthlyReportService;
+import com.example.salescompass.service.MonthlySummaryService;
 
 @Controller
 public class MonthlyReportController {
 
     private final MonthlyReportService monthlyReportService;
+    private final MonthlySummaryService monthlySummaryService;
 
     public MonthlyReportController(
-            MonthlyReportService monthlyReportService) {
+            MonthlyReportService monthlyReportService,
+            MonthlySummaryService monthlySummaryService) {
+
         this.monthlyReportService = monthlyReportService;
+        this.monthlySummaryService = monthlySummaryService;
     }
 
     // F08：月報作成・編集
@@ -30,14 +35,36 @@ public class MonthlyReportController {
             Principal principal,
             Model model) {
 
+        // ① 対象月を設定する
         YearMonth targetMonth = parseMonth(month);
 
+        // ② 月報データを取得する
         var report = monthlyReportService.findMyReport(
-                principal.getName(), targetMonth);
+                principal.getName(),
+                targetMonth);
 
+        // ③ 当月と前月の営業実績を取得する
+        var comparison =
+                monthlySummaryService.getMonthlyComparison(
+                        principal.getName(),
+                        targetMonth);
+
+        // ④ HTMLに必要なデータを渡す
         model.addAttribute("report", report);
-        model.addAttribute("selectedMonth", targetMonth.toString());
 
+        model.addAttribute(
+                "summary",
+                comparison.current());
+
+        model.addAttribute(
+                "comparison",
+                comparison);
+
+        model.addAttribute(
+                "selectedMonth",
+                targetMonth.toString());
+
+        // ⑤ 月報作成・編集画面を表示する
         return "monthly-report";
     }
 
@@ -95,15 +122,20 @@ public class MonthlyReportController {
                 monthlyReportService.getManagerMonthlyReports(
                         principal.getName(), targetMonth));
 
-        model.addAttribute("selectedMonth", targetMonth.toString());
+        model.addAttribute(
+                "selectedMonth",
+                targetMonth.toString());
 
         return "manager-monthly-reports";
     }
 
+    // 対象月の文字列をYearMonthに変換する
     private YearMonth parseMonth(String month) {
+
         if (month == null || month.isBlank()) {
             return YearMonth.now();
         }
+
         return YearMonth.parse(month);
     }
 }

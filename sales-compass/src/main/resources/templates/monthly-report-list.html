@@ -4,64 +4,117 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>月報履歴 | Sales Compass</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
 
-    <h1>月報履歴一覧</h1>
+    <!-- 全画面共通ヘッダー -->
+    <div th:replace="~{fragments/header :: commonHeader}"></div>
 
-    <p>これまでに作成した月報を確認できます。</p>
+    <main class="page-container">
 
-    <p>
-        <a th:href="@{/monthly-reports/edit}">
-            新しい月報を作成する
-        </a>
-    </p>
+        <header class="app-header">
+            <div>
+                <h1>月報履歴一覧</h1>
+            </div>
+        </header>
 
-    <div th:if="${#lists.isEmpty(reports)}">
-        <p>まだ月報が登録されていません。</p>
-    </div>
+        <!-- 画面説明と新規作成 -->
+        <section class="content-card report-list-header">
 
-    <table border="1" th:unless="${#lists.isEmpty(reports)}">
+            <div>
+                <h2>過去の月報</h2>
 
-        <thead>
-            <tr>
-                <th>対象月</th>
-                <th>良かったこと</th>
-                <th>課題</th>
-                <th>翌月の行動目標</th>
-                <th>操作</th>
-            </tr>
-        </thead>
+                <p class="form-description">
+                    これまでに作成した月報を確認できます。
+                    振り返りの内容を見直したい場合は、
+                    詳細・編集から変更できます。
+                </p>
+            </div>
 
-        <tbody>
-            <tr th:each="report : ${reports}">
+            <a th:href="@{/monthly-reports/edit}"
+               class="primary-button">
+                新しい月報を作成する
+            </a>
 
-                <td th:text="${report.targetMonth}"></td>
+        </section>
 
-                <td th:text="${report.goodPoints}"></td>
+        <!-- 月報がない場合 -->
+        <section th:if="${#lists.isEmpty(reports)}"
+                 class="content-card empty-report-card">
 
-                <td th:text="${report.challenges}"></td>
+            <h2>月報がまだありません</h2>
 
-                <td th:text="${report.nextMonthGoals}"></td>
+            <p>
+                まだ月報が登録されていません。
+                最初の月報を作成してみましょう。
+            </p>
 
-                <td>
-                    <a th:href="@{/monthly-reports/edit(month=${report.targetMonth})}">
-                        詳細・編集
-                    </a>
-                </td>
+        </section>
 
-            </tr>
-        </tbody>
+        <!-- 月報一覧 -->
+        <section th:unless="${#lists.isEmpty(reports)}"
+                 class="content-card report-list-section">
 
-    </table>
+            <h2>月報一覧</h2>
 
-    <p>
-        <a th:href="@{/call-records}">
-            営業実績一覧に戻る
-        </a>
-    </p>
+            <div class="table-wrapper">
+
+                <table class="report-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>対象月</th>
+                            <th>良かったこと</th>
+                            <th>課題</th>
+                            <th>翌月の行動目標</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="report : ${reports}">
+
+                            <td class="report-month"
+                                th:text="${report.targetMonth}">
+                            </td>
+
+                            <td class="report-text"
+                                th:text="${report.goodPoints}">
+                            </td>
+
+                            <td class="report-text"
+                                th:text="${report.challenges}">
+                            </td>
+
+                            <td class="report-text"
+                                th:text="${report.nextMonthGoals}">
+                            </td>
+
+                            <td class="report-action">
+
+                                <a th:href="@{/monthly-reports/edit(month=${report.targetMonth})}"
+                                   class="secondary-button">
+                                    詳細・編集
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
 
 </body>
 </html>
