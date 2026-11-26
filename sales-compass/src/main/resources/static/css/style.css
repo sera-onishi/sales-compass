@@ -2000,3 +2000,258 @@ tbody tr:hover {
 .home-menu-card p {
     color: var(--text-muted);
 }
+
+/* Sales Compass: スマートフォン向けレイアウト調整
+   既存 style.css の末尾に追加してください。 */
+@media (max-width: 768px) {
+  /* 共通: body に余白を付けず、本文だけに余白を付ける */
+  body:not(.login-page) { padding: 0; font-size: 14px; }
+  .page-container { width: 100%; min-width: 0; padding: 16px 12px; }
+  .content-card { min-width: 0; padding: 14px; }
+  .app-header { gap: 10px; margin-bottom: 14px; }
+  .app-header h1 { font-size: 21px; line-height: 1.4; }
+  .form-group, .month-selector-form, .filter-form { min-width: 0; }
+  .form-group input, .form-group select, .form-group textarea,
+  .monthly-report-form textarea { width: 100%; max-width: 100%; min-width: 0; font-size: 16px; }
+  .form-actions button, .month-selector-form button,
+  .primary-button, .secondary-button { text-align: center; justify-content: center; }
+  button { text-align: center; }
+
+  /* 共通ヘッダー: 狭い端末でもブランドと操作を1行に収める */
+  .global-header-inner { padding: 10px 12px; gap: 6px; min-width: 0; }
+  .global-brand { min-width: 0; gap: 5px; font-size: 13px; white-space: nowrap; }
+  .global-brand-icon { width: 26px; height: 26px; flex: 0 0 26px; font-size: 17px; }
+  .global-header-actions { flex: 0 0 auto; gap: 5px; }
+  .global-home-link, .global-menu-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 38px; gap: 4px; padding: 7px 8px;
+    font-size: 12px; line-height: 1.2; white-space: nowrap;
+  }
+  .global-menu-dropdown { width: min(270px, calc(100vw - 24px)); max-height: 70dvh; overflow-y: auto; }
+  .global-menu-item, .global-menu-logout { text-align: left; }
+
+  /* ホーム: 5つのメニューを短い行として並べる */
+  .home-subtitle { margin: 2px 0 0; font-size: 12px; }
+  .home-user-card { padding: 10px 12px; margin-bottom: 12px; }
+  .home-user-card h2 { font-size: 15px; margin-bottom: 2px; }
+  .home-user-card p { font-size: 12px; }
+  .home-menu-section { margin-bottom: 12px; }
+  .home-menu-section > h2 { font-size: 16px; margin: 0 0 8px; }
+  .home-menu-grid { grid-template-columns: 1fr; gap: 8px; }
+  .home-menu-card {
+    min-width: 0; min-height: 52px; padding: 8px 12px;
+    flex-direction: row; align-items: center; gap: 10px;
+  }
+  .home-menu-icon { width: 34px; height: 34px; flex: 0 0 34px; font-size: 19px; border-radius: 8px; }
+  .home-menu-card h3 { min-width: 0; margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+  .home-menu-card p, .home-menu-link { display: none; }
+  /* ホームのログアウトボタンもコンパクトに */
+  .app-header .logout-button { min-height: 38px; padding: 7px 9px; font-size: 12px; white-space: nowrap; }
+
+  /* 月報: 前月比較は表のまま小さく表示 */
+  .month-selector-card { margin-bottom: 12px; }
+  .month-selector-form { gap: 8px; }
+  .monthly-comparison-card { padding: 12px; margin-bottom: 12px; }
+  .monthly-comparison-card h2 { font-size: 16px; margin: 0 0 6px; }
+  .monthly-comparison-card .form-description { font-size: 12px; margin-bottom: 8px; }
+  .monthly-comparison-card .table-wrapper { overflow-x: visible; }
+  .monthly-comparison-card .table-wrapper table {
+    width: 100%; min-width: 0; table-layout: fixed; margin: 0; box-shadow: none;
+  }
+  .monthly-comparison-card .data-table th,
+  .monthly-comparison-card .data-table td {
+    padding: 7px 3px; font-size: 11px; line-height: 1.35;
+    overflow-wrap: anywhere; text-align: right;
+  }
+  .monthly-comparison-card .data-table th:first-child,
+  .monthly-comparison-card .data-table td:first-child { width: 32%; text-align: left; }
+  .monthly-report-form { margin-top: 16px; gap: 18px; }
+  .monthly-report-card .form-description { margin-bottom: 12px; }
+  .monthly-report-form textarea { min-height: 112px; }
+
+  /* 月報履歴: 1件を1枚のカードに変える */
+  .report-list-header { gap: 10px; margin-bottom: 12px; }
+  .report-list-header .form-description { font-size: 12px; }
+  .report-list-section .table-wrapper { overflow: visible; }
+  .report-history-table, .report-history-table tbody,
+  .report-history-table tr, .report-history-table td {
+    display: block; width: 100%; min-width: 0; max-width: none;
+  }
+  .report-history-table { border: 0; background: transparent; box-shadow: none; margin: 0; }
+  .report-history-table thead { display: none; }
+  .report-history-table tbody { display: grid; gap: 12px; }
+  .report-history-table tbody tr {
+    padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface); overflow: hidden;
+  }
+  .report-history-table tbody td {
+    border: 0; padding: 7px 0; font-size: 13px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .report-history-table tbody td + td { border-top: 1px solid var(--border); }
+  .report-history-table tbody td::before {
+    content: attr(data-label); display: block; font-size: 11px;
+    font-weight: 700; color: var(--text-muted); margin-bottom: 3px;
+  }
+  .report-history-table tbody td.report-month { font-size: 15px; }
+  .report-history-table tbody td.report-action .secondary-button { width: 100%; }
+}
+@media (max-width: 360px) {
+  .global-brand { font-size: 12px; }
+  .global-brand-icon { display: none; }
+  .global-home-link, .global-menu-button { padding: 7px 6px; font-size: 11px; }
+  .monthly-comparison-card .data-table th,
+  .monthly-comparison-card .data-table td { font-size: 10px; padding: 6px 2px; }
+}
+
+/* ========================================
+   スマホ表示：表の横幅を調整
+======================================== */
+
+@media (max-width: 768px) {
+
+    /* 画面全体の余分な余白をなくす */
+    body {
+        padding: 0;
+    }
+
+    /* カードが画面幅を超えないようにする */
+    .page-container,
+    .content-card,
+    .table-wrapper {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* 過去の月報一覧 */
+    .report-list-section .table-wrapper {
+        overflow-x: visible;
+    }
+
+    .report-history-table {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        display: block;
+    }
+
+    .report-history-table tbody {
+        display: grid;
+        gap: 12px;
+    }
+
+    .report-history-table thead {
+        display: none;
+    }
+
+    .report-history-table tr {
+        display: block;
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        background: white;
+    }
+
+    .report-history-table td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 10px 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .report-history-table td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .report-history-table .report-action {
+        white-space: normal;
+    }
+
+    .report-history-table .secondary-button {
+        width: 100%;
+    }
+}
+
+/* ========================================
+   過去の月報一覧：スマホ表示の修正
+======================================== */
+
+@media (max-width: 768px) {
+
+    .report-list-section {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .report-list-section .table-wrapper {
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .report-list-section .table-wrapper .report-history-table {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        margin: 0;
+    }
+
+    .report-history-table thead {
+        display: none;
+    }
+
+    .report-history-table tbody {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+    }
+
+    .report-history-table tbody tr {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .report-history-table tbody td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 10px 12px;
+        box-sizing: border-box;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .report-history-table tbody td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .report-history-table .report-action {
+        white-space: normal;
+    }
+
+    .report-history-table .secondary-button {
+        width: 100%;
+    }
+}
