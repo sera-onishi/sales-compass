@@ -30,4 +30,9 @@ public interface CallRecordRepository
                     Long teamId,
                     LocalDate startDate,
                     LocalDate endDate);
+    // 管理者の担当者指定でも所属チームの条件を維持する。
+    List<CallRecord> findByUserTeamIdAndUserId(Long teamId, Long userId);
+
+    List<CallRecord> findByUserTeamIdAndUserIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(
+            Long teamId, Long userId, LocalDate startDate, LocalDate endDate);
 }

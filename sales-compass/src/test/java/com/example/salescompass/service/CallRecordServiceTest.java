@@ -20,7 +20,6 @@ import com.example.salescompass.repository.UserRepository;
 
 class CallRecordServiceTest {
 
-
     // テスト用の一般社員を作成
     private User createUser() {
         User user = mock(User.class);
@@ -46,7 +45,6 @@ class CallRecordServiceTest {
 
         return manager;
     }
-
 
     // T01：一般社員が架電記録を登録できるか
     @Test
@@ -94,7 +92,6 @@ class CallRecordServiceTest {
 
         assertSame(user, record.getUser());
     }
-
 
     // T03：一般社員は自分の記録だけ取得するか
     @Test
@@ -160,7 +157,6 @@ class CallRecordServiceTest {
         verify(recordRepository).findByUserTeamId(1L);
     }
 
-
     // T05：管理者は架電記録を登録できないか
     @Test
     void testManagerCannotSaveCallRecord() {
@@ -182,7 +178,8 @@ class CallRecordServiceTest {
                 () -> service.saveCallRecord(
                         record, "tanaka@example.com"));
 
-        verify(recordRepository, never()).save(any(CallRecord.class));
+        verify(recordRepository, never())
+                .save(any(CallRecord.class));
     }
 
     // T06：他人の記録の編集画面を開けないか
@@ -201,6 +198,7 @@ class CallRecordServiceTest {
 
         when(userRepository.findByEmail("tanaka@example.com"))
                 .thenReturn(Optional.of(manager));
+
         when(recordRepository.findById(1L))
                 .thenReturn(Optional.of(record));
 
@@ -233,6 +231,7 @@ class CallRecordServiceTest {
 
         when(userRepository.findByEmail("sato@example.com"))
                 .thenReturn(Optional.of(user));
+
         when(recordRepository.findById(1L))
                 .thenReturn(Optional.of(existingRecord));
 
@@ -244,6 +243,7 @@ class CallRecordServiceTest {
 
         assertEquals(LocalDate.of(2026, 11, 24),
                 existingRecord.getActivityDate());
+
         assertEquals(50, existingRecord.getCallCount());
         assertEquals(10, existingRecord.getPresidentTalkCount());
         assertEquals(3, existingRecord.getAppointmentCount());
@@ -267,6 +267,7 @@ class CallRecordServiceTest {
 
         when(userRepository.findByEmail("tanaka@example.com"))
                 .thenReturn(Optional.of(manager));
+
         when(recordRepository.findById(1L))
                 .thenReturn(Optional.of(record));
 
@@ -277,6 +278,89 @@ class CallRecordServiceTest {
                 () -> service.updateCallRecord(
                         1L, new CallRecord(), "tanaka@example.com"));
 
-        verify(recordRepository, never()).save(any(CallRecord.class));
+        verify(recordRepository, never())
+                .save(any(CallRecord.class));
+    }
+
+    // T09：一般社員は自分の当日データだけをDBから取得するか
+    @Test
+    void employeeTodayUsesDateRangeAndIgnoresRequestedUser() {
+
+        CallRecordRepository records =
+                mock(CallRecordRepository.class);
+        UserRepository users =
+                mock(UserRepository.class);
+
+        User user = createUser();
+
+        when(users.findByEmail("sato@example.com"))
+                .thenReturn(Optional.of(user));
+
+        LocalDate today = LocalDate.now();
+
+        CallRecordService service =
+                new CallRecordService(records, users);
+
+        service.findAllCallRecords(
+                "sato@example.com", 99L, "today");
+
+        verify(records)
+                .findByUserIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(
+                        1L, today, today.plusDays(1));
+
+        verify(records, never()).findByUserId(anyLong());
+    }
+
+    // T10：管理者は所属チーム・担当者・期間を指定して取得するか
+    @Test
+    void managerMonthUsesTeamUserAndDateRange() {
+
+        CallRecordRepository records =
+                mock(CallRecordRepository.class);
+        UserRepository users =
+                mock(UserRepository.class);
+
+        User manager = createManager();
+
+        when(users.findByEmail("tanaka@example.com"))
+                .thenReturn(Optional.of(manager));
+
+        LocalDate start = LocalDate.now().withDayOfMonth(1);
+
+        CallRecordService service =
+                new CallRecordService(records, users);
+
+        service.findAllCallRecords(
+                "tanaka@example.com", 99L, "month");
+
+        verify(records)
+                .findByUserTeamIdAndUserIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(
+                        1L, 99L, start, start.plusMonths(1));
+
+        verify(records, never()).findByUserTeamId(anyLong());
+    }
+
+    // T11：全期間を指定しても所属チームの条件が維持されるか
+    @Test
+    void managerAllWithUserRetainsTeamCondition() {
+
+        CallRecordRepository records =
+                mock(CallRecordRepository.class);
+        UserRepository users =
+                mock(UserRepository.class);
+
+        User manager = createManager();
+
+        when(users.findByEmail("tanaka@example.com"))
+                .thenReturn(Optional.of(manager));
+
+        CallRecordService service =
+                new CallRecordService(records, users);
+
+        service.findAllCallRecords(
+                "tanaka@example.com", 99L, "all");
+
+        verify(records)
+                .findByUserTeamIdAndUserId(1L, 99L);
     }
 }

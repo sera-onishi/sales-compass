@@ -34,6 +34,7 @@
 
             <form th:action="@{/call-records}"
                   method="post"
+                  th:object="${callRecord}"
                   class="record-form">
 
                 <!-- 活動日 -->
@@ -43,8 +44,9 @@
 
                     <input type="date"
                            id="activityDate"
-                           name="activityDate"
+                           th:field="*{activityDate}"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('activityDate')}" th:errors="*{activityDate}"></p>
 
                 </div>
 
@@ -55,12 +57,13 @@
 
                     <input type="number"
                            id="callCount"
-                           name="callCount"
+                           th:field="*{callCount}"
                            min="0"
                            step="1"
                            inputmode="numeric"
                            placeholder="例：50"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('callCount')}" th:errors="*{callCount}"></p>
 
                 </div>
 
@@ -73,12 +76,13 @@
 
                     <input type="number"
                            id="presidentTalkCount"
-                           name="presidentTalkCount"
+                           th:field="*{presidentTalkCount}"
                            min="0"
                            step="1"
                            inputmode="numeric"
                            placeholder="例：10"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('presidentTalkCount')}" th:errors="*{presidentTalkCount}"></p>
 
                 </div>
 
@@ -91,12 +95,13 @@
 
                     <input type="number"
                            id="appointmentCount"
-                           name="appointmentCount"
+                           th:field="*{appointmentCount}"
                            min="0"
                            step="1"
                            inputmode="numeric"
                            placeholder="例：2"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('appointmentCount')}" th:errors="*{appointmentCount}"></p>
 
                 </div>
 

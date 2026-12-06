@@ -7,6 +7,8 @@ import java.util.List;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,7 +39,7 @@ public class CallRecordController {
     // F03：営業実績の登録画面を表示する
  // F03：一般社員だけに登録画面を表示する
     @GetMapping("/call-records/new")
-    public String showForm(Principal principal) {
+    public String showForm(Principal principal, Model model) {
 
         User loginUser = userRepository.findByEmail(principal.getName())
                 .orElseThrow();
@@ -46,16 +48,26 @@ public class CallRecordController {
             throw new AccessDeniedException("登録権限がありません");
         }
 
+        model.addAttribute("callRecord", new CallRecord());
         return "call-record-form";
     }
 
     // F03：営業実績を登録する
     @PostMapping("/call-records")
     public String save(
-            @ModelAttribute CallRecord callRecord,
+            @Valid @ModelAttribute("callRecord") CallRecord callRecord,
+            BindingResult bindingResult,
             Principal principal) {
 
         String email = principal.getName();
+
+        if (bindingResult.hasErrors()) {
+            User loginUser = userRepository.findByEmail(email).orElseThrow();
+            if (!"USER".equals(loginUser.getRole())) {
+                throw new AccessDeniedException("登録権限がありません");
+            }
+            return "call-record-form";
+        }
 
         callRecordService.saveCallRecord(callRecord, email);
 
@@ -117,6 +129,7 @@ public class CallRecordController {
                 callRecordService.findCallRecordById(id, email);
 
         model.addAttribute("callRecord", record);
+        model.addAttribute("recordId", id);
 
         return "call-record-edit";
     }
@@ -125,10 +138,19 @@ public class CallRecordController {
     @PostMapping("/call-records/{id}")
     public String update(
             @PathVariable Long id,
-            @ModelAttribute CallRecord callRecord,
+            @Valid @ModelAttribute("callRecord") CallRecord callRecord,
+            BindingResult bindingResult,
+            Model model,
             Principal principal) {
 
         String email = principal.getName();
+
+        if (bindingResult.hasErrors()) {
+            // エラー時も編集権限を確認し、URLのIDを使用する。
+            callRecordService.findCallRecordById(id, email);
+            model.addAttribute("recordId", id);
+            return "call-record-edit";
+        }
 
         callRecordService.updateCallRecord(id, callRecord, email);
 
