@@ -33,7 +33,7 @@
                 登録済みの営業実績を編集できます。
             </p>
 
-            <form th:action="@{/call-records/{id}(id=${callRecord.id})}"
+            <form th:action="@{/call-records/{id}(id=${recordId})}"
                   method="post"
                   th:object="${callRecord}"
                   class="record-form">
@@ -46,6 +46,7 @@
                            id="activityDate"
                            th:field="*{activityDate}"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('activityDate')}" th:errors="*{activityDate}"></p>
                 </div>
 
                 <!-- 架電件数 -->
@@ -59,6 +60,7 @@
                            step="1"
                            inputmode="numeric"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('callCount')}" th:errors="*{callCount}"></p>
                 </div>
 
                 <!-- 社長対話件数 -->
@@ -74,6 +76,7 @@
                            step="1"
                            inputmode="numeric"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('presidentTalkCount')}" th:errors="*{presidentTalkCount}"></p>
                 </div>
 
                 <!-- アポイント件数 -->
@@ -89,6 +92,7 @@
                            step="1"
                            inputmode="numeric"
                            required>
+                    <p role="alert" style="color: #a12622;" th:if="${#fields.hasErrors('appointmentCount')}" th:errors="*{appointmentCount}"></p>
                 </div>
 
                 <!-- 更新ボタン -->

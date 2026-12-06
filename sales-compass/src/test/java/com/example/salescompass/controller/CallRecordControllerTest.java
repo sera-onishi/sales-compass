@@ -11,6 +11,8 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.BeanPropertyBindingResult;
 
 import com.example.salescompass.entity.CallRecord;
 import com.example.salescompass.entity.User;
@@ -41,7 +43,7 @@ class CallRecordControllerTest {
         CallRecordController controller =
                 new CallRecordController(service, userRepository);
 
-        String result = controller.showForm(createPrincipal());
+        String result = controller.showForm(createPrincipal(), mock(Model.class));
 
         assertEquals("call-record-form", result);
     }
@@ -57,7 +59,7 @@ class CallRecordControllerTest {
 
         CallRecord record = new CallRecord();
 
-        controller.save(record, createPrincipal());
+        controller.save(record, mock(BindingResult.class), createPrincipal());
 
         verify(service).saveCallRecord(record, "sato@example.com");
     }
@@ -73,7 +75,7 @@ class CallRecordControllerTest {
 
         CallRecord record = new CallRecord();
 
-        String result = controller.save(record, createPrincipal());
+        String result = controller.save(record, mock(BindingResult.class), createPrincipal());
 
         assertEquals("redirect:/call-records/new", result);
     }
@@ -249,7 +251,7 @@ class CallRecordControllerTest {
 
         CallRecord record = new CallRecord();
 
-        controller.update(1L, record, createPrincipal());
+        controller.update(1L, record, mock(BindingResult.class), mock(Model.class), createPrincipal());
 
         verify(service).updateCallRecord(
                 1L, record, "sato@example.com");
@@ -267,8 +269,36 @@ class CallRecordControllerTest {
         CallRecord record = new CallRecord();
 
         String result =
-                controller.update(1L, record, createPrincipal());
+                controller.update(1L, record, mock(BindingResult.class), mock(Model.class), createPrincipal());
 
         assertEquals("redirect:/call-records", result);
+    }
+    @Test
+    void invalidSaveDoesNotCallService() {
+        CallRecordService service = mock(CallRecordService.class);
+        UserRepository users = mock(UserRepository.class);
+        User user = new User();
+        user.setRole("USER");
+        when(users.findByEmail("sato@example.com")).thenReturn(Optional.of(user));
+        CallRecord record = new CallRecord();
+        BindingResult errors = new BeanPropertyBindingResult(record, "callRecord");
+        errors.rejectValue("callCount", "Min");
+        assertEquals("call-record-form", new CallRecordController(service, users)
+                .save(record, errors, createPrincipal()));
+        verify(service, never()).saveCallRecord(any(), anyString());
+    }
+
+    @Test
+    void invalidUpdateChecksOwnershipAndDoesNotSave() {
+        CallRecordService service = mock(CallRecordService.class);
+        CallRecord record = new CallRecord();
+        BindingResult errors = new BeanPropertyBindingResult(record, "callRecord");
+        errors.rejectValue("callCount", "Min");
+        Model model = mock(Model.class);
+        assertEquals("call-record-edit", new CallRecordController(service, mock(UserRepository.class))
+                .update(1L, record, errors, model, createPrincipal()));
+        verify(service).findCallRecordById(1L, "sato@example.com");
+        verify(service, never()).updateCallRecord(anyLong(), any(), anyString());
+        verify(model).addAttribute("recordId", 1L);
     }
 }

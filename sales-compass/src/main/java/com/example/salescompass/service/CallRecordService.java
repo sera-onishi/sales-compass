@@ -61,66 +61,54 @@ public class CallRecordService {
             String email, Long userId, String period) {
 
         User loginUser = findLoginUser(email);
-        List<CallRecord> records;
-
-        if ("MANAGER".equals(loginUser.getRole())) {
-
-            if (loginUser.getTeam() == null) {
-                throw new IllegalStateException(
-                        "所属チームがありません");
-            }
-
-            records = callRecordRepository.findByUserTeamId(
-                    loginUser.getTeam().getId());
-
-        } else if ("USER".equals(loginUser.getRole())) {
-
-            records = callRecordRepository.findByUserId(
-                    loginUser.getId());
-
-        } else {
-            throw new AccessDeniedException(
-                    "閲覧権限がありません");
+        boolean manager = "MANAGER".equals(loginUser.getRole());
+        if (manager && loginUser.getTeam() == null) {
+            throw new IllegalStateException("所属チームがありません");
+        }
+        if (!manager && !"USER".equals(loginUser.getRole())) {
+            throw new AccessDeniedException("閲覧権限がありません");
         }
 
+        String selectedPeriod = period == null ? "today" : period;
         LocalDate today = LocalDate.now();
-        YearMonth currentMonth = YearMonth.from(today);
-
-        String selectedPeriod =
-                period == null ? "today" : period;
-
+        LocalDate startDate;
+        LocalDate endDate;
+        List<CallRecord> records;
+        if ("all".equals(selectedPeriod)) {
+            // 全期間の指定時だけ期間制限なし。担当者の条件はDBで適用する。
+            if (manager) {
+                Long teamId = loginUser.getTeam().getId();
+                records = userId == null
+                        ? callRecordRepository.findByUserTeamId(teamId)
+                        : callRecordRepository.findByUserTeamIdAndUserId(teamId, userId);
+            } else {
+                records = callRecordRepository.findByUserId(loginUser.getId());
+            }
+        } else {
+            if ("today".equals(selectedPeriod)) {
+                startDate = today;
+                endDate = today.plusDays(1);
+            } else if ("month".equals(selectedPeriod)) {
+                YearMonth month = YearMonth.from(today);
+                startDate = month.atDay(1);
+                endDate = month.plusMonths(1).atDay(1);
+            } else {
+                return List.of();
+            }
+            if (manager) {
+                Long teamId = loginUser.getTeam().getId();
+                records = userId == null
+                        ? callRecordRepository.findByUserTeamIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(teamId, startDate, endDate)
+                        : callRecordRepository.findByUserTeamIdAndUserIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(teamId, userId, startDate, endDate);
+            } else {
+                // 一般社員はリクエストのuserIdに関係なく、自分の記録だけを取得する。
+                records = callRecordRepository.findByUserIdAndActivityDateGreaterThanEqualAndActivityDateLessThan(loginUser.getId(), startDate, endDate);
+            }
+        }
+        // 既存の表示順と、日付がない旧データを表示しない挙動を維持する。
         return records.stream()
-
-                // 管理者のみ担当者で絞り込む
-                .filter(record ->
-                        !"MANAGER".equals(loginUser.getRole())
-                        || userId == null
-                        || (record.getUser() != null
-                            && userId.equals(
-                                    record.getUser().getId())))
-
-                // 期間で絞り込む
-                .filter(record -> {
-                    LocalDate date = record.getActivityDate();
-
-                    if (date == null) {
-                        return false;
-                    }
-
-                    return switch (selectedPeriod) {
-                        case "today" -> date.equals(today);
-                        case "month" ->
-                                YearMonth.from(date)
-                                        .equals(currentMonth);
-                        case "all" -> true;
-                        default -> false;
-                    };
-                })
-
-                // 新しい日付を先に表示
-                .sorted(Comparator.comparing(
-                        CallRecord::getActivityDate).reversed())
-
+                .filter(record -> record.getActivityDate() != null)
+                .sorted(Comparator.comparing(CallRecord::getActivityDate).reversed())
                 .toList();
     }
 
